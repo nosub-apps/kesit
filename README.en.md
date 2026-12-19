@@ -4,7 +4,7 @@
 
 Combine PDF files, split out pages, put them in a new order, rotate or delete them. Your files never leave your device.
 
-<!-- Screenshot: to be added from the real app after the first release -->
+<img src="docs/images/kesit-en-dark.png" alt="A 10-page appendix added after a 500-page report, with three appendix pages selected, dark theme" width="72%"> <img src="docs/images/kesit-en-narrow.png" alt="The same view in a narrow window" width="24%">
 
 **Free · No ads · No account · No data collection**
 
@@ -17,7 +17,9 @@ Get the latest version from the [Releases](https://github.com/nosub-apps/kesit/r
 | Windows | `kesit-VERSION-windows-x64-setup.exe` |
 | macOS | `kesit-VERSION-macos.dmg` |
 | Linux | `kesit-VERSION-linux-x86_64.AppImage` |
-| Android | `kesit-VERSION-android.apk` |
+| Android | `kesit-VERSION-android-arm64-v8a.apk` |
+
+On Android, that file works on almost every phone made in recent years. If the installer says the app isn't compatible with your phone, get the larger `kesit-VERSION-android.apk` instead; it runs on any phone.
 
 Prefer not to install anything? There's also a `windows-x64.zip` for Windows and a `linux-x64.tar.gz` for Linux: extract it and run `kesit` inside.
 

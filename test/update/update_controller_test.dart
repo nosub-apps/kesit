@@ -182,7 +182,7 @@ void main() {
     test(
       'kendiliginden kurulamayan platformda indirme sayfasini acar',
       () async {
-        final p = FakePlatform(packageSuffix: null);
+        final p = FakePlatform(packageSuffixes: const []);
         final c = make(p: p);
         await c.check();
         await c.update();
@@ -192,7 +192,7 @@ void main() {
     );
 
     test('tarayici acilamazsa hata gosterilir', () async {
-      final p = FakePlatform(packageSuffix: null)
+      final p = FakePlatform(packageSuffixes: const [])
         ..pageError = StateError('yok');
       final c = make(p: p);
       await c.check();
@@ -200,8 +200,18 @@ void main() {
       expect((c.state as UpdateFailed).error, UpdateError.pageFailed);
     });
 
+    test('islemciye ozel paket varsa onu, yoksa genel paketi secer', () async {
+      final p = FakePlatform(
+        packageSuffixes: const ['-android-arm64-v8a.apk', '-android.apk'],
+      );
+      final c = make(p: p);
+      await c.check();
+      await c.update();
+      expect(p.installed, ['/tmp/$apkName']);
+    });
+
     test('paket yoksa indirme sayfasini acar', () async {
-      final p = FakePlatform(packageSuffix: '-setup.exe');
+      final p = FakePlatform(packageSuffixes: const ['-setup.exe']);
       final c = make(p: p);
       await c.check();
       await c.update();

@@ -51,10 +51,10 @@ class FakeDownloader implements PackageDownloader {
 }
 
 class FakePlatform implements PlatformUpdater {
-  FakePlatform({this.packageSuffix = '-android.apk'});
+  FakePlatform({this.packageSuffixes = const ['-android.apk']});
 
   @override
-  final String? packageSuffix;
+  final List<String> packageSuffixes;
   InstallResult result = InstallResult.started;
   Object? error;
   final installed = <String>[];

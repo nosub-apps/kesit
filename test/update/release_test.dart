@@ -29,6 +29,11 @@ void main() {
     ]);
     expect(r.assetEndingWith('-android.apk')!.downloadUrl.host, 'example.test');
     expect(r.assetEndingWith('-setup.exe'), isNull);
+    expect(
+      r.firstAssetEndingWith(['-android-x86_64.apk', '-android.apk'])!.name,
+      'kesit-1.1.0-android.apk',
+    );
+    expect(r.firstAssetEndingWith([]), isNull);
   });
 
   test('etiket surum degilse FormatException atar', () {

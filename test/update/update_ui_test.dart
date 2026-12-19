@@ -94,7 +94,7 @@ void main() {
     tester,
   ) async {
     prefs.value = true;
-    platform = FakePlatform(packageSuffix: null);
+    platform = FakePlatform(packageSuffixes: const []);
     final updates = await pumpApp(tester, lang: 'tr');
     await updates.checkOnStartup();
     await tester.pumpAndSettle();

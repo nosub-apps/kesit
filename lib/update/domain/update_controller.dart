@@ -88,7 +88,7 @@ class UpdateController extends ChangeNotifier {
   bool get canCheck => currentVersion != null;
 
   /// Bu cihazda güncelleme kurulmaz, indirme sayfası açılır.
-  bool get opensDownloadPage => _platform.packageSuffix == null;
+  bool get opensDownloadPage => _platform.packageSuffixes.isEmpty;
 
   Future<void> load() async {
     try {
@@ -149,8 +149,7 @@ class UpdateController extends ChangeNotifier {
     };
     if (release == null) return;
 
-    final suffix = _platform.packageSuffix;
-    final asset = suffix == null ? null : release.assetEndingWith(suffix);
+    final asset = release.firstAssetEndingWith(_platform.packageSuffixes);
     if (asset == null) {
       try {
         await _platform.openPage(release.pageUrl);

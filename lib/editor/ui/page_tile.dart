@@ -72,11 +72,11 @@ class PageTile extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.labelLarge,
+                    // Dar karolarda sayfa numarası kesilmesin diye yazı küçülür.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(label, maxLines: 1, style: text.labelLarge),
                     ),
                   ),
                   if (onCollapse != null)
