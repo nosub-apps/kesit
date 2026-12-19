@@ -72,8 +72,10 @@ jobs:
           echo "$perms"
           unexpected=$(echo "$perms" | grep -Ev "$allowed" || true)
           if [ -n "$unexpected" ]; then echo "Beklenmeyen izin: $unexpected"; exit 1; fi
+      - name: Islemciye gore APK'lar
+        if: matrix.target == 'apk'
+        run: flutter build apk --release --split-per-abi
       - name: Kurulum paketi
-        if: matrix.target != 'apk'
         run: packaging/package.sh ${{ matrix.target }} 0.0.0
       - if: matrix.target != 'apk'
         uses: actions/upload-artifact@v4

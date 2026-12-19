@@ -7,6 +7,10 @@ on:
       version:
         description: "Surum numarasi (ornek: 1.2.3)"
         required: true
+      elle_test:
+        description: "Elle denenen platformlar, virgulle (ornek: Linux, Android). Bos birakilirsa hepsi 'elle test edilmedi' yazar."
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -21,6 +25,7 @@ jobs:
     outputs:
       build_number: ${{ steps.v.outputs.build_number }}
     steps:
+      - uses: actions/checkout@v5
       - id: v
         env:
           VERSION: ${{ inputs.version }}
@@ -30,6 +35,8 @@ jobs:
           fi
           IFS=. read -r MA MI PA <<< "$VERSION"
           echo "build_number=$((MA * 10000 + MI * 100 + PA))" >> "$GITHUB_OUTPUT"
+      - name: CHANGELOG'da bu surum var
+        run: python3 scripts/release_notes.py "${{ inputs.version }}" CHANGELOG.md
 
   test:
     needs: hazirlik
@@ -92,6 +99,9 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > android/key.properties
       - run: flutter build ${{ matrix.target }} $BUILD_ARGS
+      - name: Islemciye gore APK'lar
+        if: matrix.target == 'apk'
+        run: flutter build apk $BUILD_ARGS --split-per-abi
       - name: Paketle
         run: packaging/package.sh ${{ matrix.target }} "$VERSION"
       - name: Anahtari sil
@@ -118,14 +128,8 @@ jobs:
       - name: Surum notu
         env:
           VERSION: ${{ inputs.version }}
-        run: |
-          {
-            echo "## Turkce"; echo
-            echo "Degisiklikler: CHANGELOG.md, surum $VERSION."; echo
-            echo "## English"; echo
-            echo "Changes: CHANGELOG.md, version $VERSION."; echo
-            echo "## SHA-256"; echo; echo '```'; cat dist/SHA256SUMS.txt; echo '```'
-          } > notes.md
+          ELLE_TEST: ${{ inputs.elle_test }}
+        run: python3 scripts/release_notes.py "$VERSION" CHANGELOG.md dist/SHA256SUMS.txt "$ELLE_TEST" | tee notes.md
       - name: Taslak Release
         env:
           GH_TOKEN: ${{ github.token }}

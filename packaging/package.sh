@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Derlenmis uygulamayi dagitim dosyalarina cevirir, dist/ klasorune yazar.
 # Kullanim: packaging/package.sh <linux|windows|macos|apk> <surum>
+# apk icin hem genel hem de islemciye gore bolunmus derleme gerekir:
+#   flutter build apk --release && flutter build apk --release --split-per-abi
 set -euo pipefail
 
 target="$1"
@@ -27,7 +29,11 @@ case "$target" in
     packaging/macos/dmg.sh "dist/$base-macos.dmg"
     ;;
   apk)
-    cp build/app/outputs/flutter-apk/app-release.apk "dist/$base-android.apk"
+    out=build/app/outputs/flutter-apk
+    cp "$out/app-release.apk" "dist/$base-android.apk"
+    for abi in arm64-v8a armeabi-v7a x86_64; do
+      cp "$out/app-$abi-release.apk" "dist/$base-android-$abi.apk"
+    done
     ;;
   *)
     echo "Bilinmeyen hedef: $target (linux, windows, macos ya da apk)"; exit 1

@@ -45,6 +45,15 @@ class Release {
     );
   }
 
+  /// Listede önce gelen ad sonu öncelikli.
+  ReleaseAsset? firstAssetEndingWith(List<String> suffixes) {
+    for (final s in suffixes) {
+      final a = assetEndingWith(s);
+      if (a != null) return a;
+    }
+    return null;
+  }
+
   ReleaseAsset? assetEndingWith(String suffix) {
     for (final a in assets) {
       if (a.name.endsWith(suffix)) return a;

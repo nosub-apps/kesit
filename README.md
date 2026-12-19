@@ -4,7 +4,7 @@
 
 PDF dosyalarını birleştiren, sayfalarını ayıran, sıralayan, döndüren ve silen bir araç. Dosyaların hiçbir yere yüklenmez; her şey kendi cihazında yapılır.
 
-<!-- Ekran görüntüsü: ilk sürümden sonra gerçek uygulamadan eklenecek -->
+![500 sayfalık raporun sonuna 10 sayfalık ek eklenmiş, eklerden 3 sayfa seçili](docs/images/kesit-tr-acik.png)
 
 **Ücretsiz · Reklamsız · Hesap istemez · Veri toplamaz**
 
@@ -17,7 +17,9 @@ En son sürümü [Releases](https://github.com/nosub-apps/kesit/releases/latest)
 | Windows | `kesit-SURUM-windows-x64-setup.exe` |
 | macOS | `kesit-SURUM-macos.dmg` |
 | Linux | `kesit-SURUM-linux-x86_64.AppImage` |
-| Android | `kesit-SURUM-android.apk` |
+| Android | `kesit-SURUM-android-arm64-v8a.apk` |
+
+Android'de bu dosya son yıllarda çıkan hemen her telefonda çalışır. Kurulumda "uygulama telefonunla uyumlu değil" uyarısı çıkarsa daha büyük olan `kesit-SURUM-android.apk` dosyasını indir; o her telefonda çalışır.
 
 Kurmadan kullanmak istersen Windows için `windows-x64.zip`, Linux için `linux-x64.tar.gz` dosyası da var: açıp içindeki `kesit` dosyasını çalıştırman yeterli.
 

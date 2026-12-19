@@ -1,3 +1,4 @@
+import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -14,7 +15,7 @@ PlatformUpdater platformUpdater() {
 /// macOS ve Linux: paket kendiliğinden kurulmaz, indirme sayfası açılır.
 class PageOnlyUpdater implements PlatformUpdater {
   @override
-  String? get packageSuffix => null;
+  List<String> get packageSuffixes => const [];
 
   @override
   Future<InstallResult> install(String path) =>
@@ -31,8 +32,18 @@ class PageOnlyUpdater implements PlatformUpdater {
 class AndroidUpdater extends PageOnlyUpdater {
   static const _channel = MethodChannel('kesit/update');
 
+  // İşlemciye özel APK küçüktür; yoksa her telefonda çalışan büyük APK kullanılır.
   @override
-  String? get packageSuffix => '-android.apk';
+  List<String> get packageSuffixes => [
+    if (_abiNames[Abi.current()] case final abi?) '-android-$abi.apk',
+    '-android.apk',
+  ];
+
+  static const _abiNames = {
+    Abi.androidArm64: 'arm64-v8a',
+    Abi.androidArm: 'armeabi-v7a',
+    Abi.androidX64: 'x86_64',
+  };
 
   @override
   Future<InstallResult> install(String path) async {
@@ -52,8 +63,8 @@ class WindowsUpdater extends PageOnlyUpdater {
           .existsSync();
 
   @override
-  String? get packageSuffix =>
-      _installedBySetup ? '-windows-x64-setup.exe' : null;
+  List<String> get packageSuffixes =>
+      _installedBySetup ? const ['-windows-x64-setup.exe'] : const [];
 
   @override
   Future<InstallResult> install(String path) async {

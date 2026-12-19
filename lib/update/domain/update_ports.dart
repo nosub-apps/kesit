@@ -26,8 +26,8 @@ enum InstallResult { started, needsPermission }
 
 /// Bu cihazda güncellemenin nasıl yapılacağını bilir.
 abstract interface class PlatformUpdater {
-  /// Kendiliğinden kurulabilen paketin adı bununla biter; null ise indirme sayfası açılır.
-  String? get packageSuffix;
+  /// Kendiliğinden kurulabilen paketin ad sonları, tercih sırasıyla; boşsa indirme sayfası açılır.
+  List<String> get packageSuffixes;
 
   Future<InstallResult> install(String path);
 

@@ -4,9 +4,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürüm numaral
 
 ## [Yayımlanmadı / Unreleased]
 
+## [1.1.0] - 2026-12-19
+
 ### Eklendi / Added
 
 - Yeni sürüm bildirimi ve uygulama içinden güncelleme (isteğe bağlı, varsayılan kapalı) / Optional new-version notice and in-app update (off by default)
+- İşlemci türüne göre ayrılmış, daha küçük Android paketleri / Smaller Android packages built per processor type
 - Kurulum paketleri: Windows kurulum programı, macOS `.dmg`, Linux AppImage / Installers: Windows setup, macOS `.dmg`, Linux AppImage
 - Seçili sayfaları sürükleyip istenen yere bırakma / Drag selected pages and drop them anywhere
 
@@ -15,6 +18,7 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürüm numaral
 - Sayfaya tıklayınca seçimin geç görünmesi / Selection appearing late after clicking a page
 - Telefonda sıkışan alt araç çubuğu ve üst çubuk / Cramped toolbars on phones
 - Telefonda masaüstüne özgü ipuçlarının görünmesi / Desktop-only hints showing on phones
+- Dar karolarda sayfa numarasının kesilmesi / Page numbers cut off on narrow tiles
 
 ## [1.0.0] - 2026-12-19
 
