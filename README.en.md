@@ -57,10 +57,10 @@ The long code it prints should match the one in the list.
 
 ## How to use it
 
-1. Click **Add PDF** and pick one or more files. Each file gets its own heading; click a heading to show or hide a long file's pages.
+1. Click **Add PDF** and pick one or more files. Each page shows which file and page it came from. With several files open, long files fold into a single card; click it to unfold.
 2. Click pages to select them. Shift-click selects everything in between. **Select → Select by page number** lets you type something like "1-10, 15".
-3. **Rotate**, **Move** (to the beginning, to the end, or before a given page) or **Delete** the selected pages. Use the arrows on a file's heading to move the whole file up or down.
-4. Double-click, long-press or use the magnifier icon to read a page up close.
+3. Drag the selected pages and drop them where you want (on a touchscreen, press and hold first). You can also **Rotate**, **Move** (to the beginning, to the end, or before a given page) or **Delete** the selected pages.
+4. Double-click or use the magnifier icon to read a page up close.
 5. With nothing selected, **Combine all into one PDF**. With pages selected, **Save … pages as a new PDF**.
 
 Saving always creates a new file. Your original files are left untouched.

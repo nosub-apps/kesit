@@ -57,10 +57,10 @@ Windows ve macOS, ücretli geliştirici sertifikasıyla imzalanmamış uygulamal
 
 ## Kullanım
 
-1. **PDF ekle**'ye bas ve bir ya da birkaç dosya seç. Her dosya kendi başlığı altında görünür; uzun dosyalar başlığa tıklayarak açılıp kapanır.
+1. **PDF ekle**'ye bas ve bir ya da birkaç dosya seç. Her sayfanın altında hangi dosyanın kaçıncı sayfası olduğu yazar. Birden fazla dosya varken uzun dosyalar tek karta katlanır; karta tıklayınca açılır.
 2. Sayfaya dokunarak seç. Shift ile tıklarsan aradaki sayfalar da seçilir. **Seç → Sayfa numarasıyla seç** ile "1-10, 15" gibi yazabilirsin.
-3. Seçili sayfaları **Döndür**, **Taşı** (en başa, en sona ya da belirli bir sayfanın önüne) veya **Sil** ile düzenle. Bütün bir dosyayı başlıktaki oklarla yukarı ya da aşağı taşıyabilirsin.
-4. Sayfayı okumak için çift tıkla, basılı tut ya da büyüteç simgesine bas.
+3. Seçili sayfaları sürükleyip istediğin yere bırak. Dokunmatik ekranda önce basılı tut. Ayrıca seçili sayfaları **Döndür**, **Taşı** (en başa, en sona ya da belirli bir sayfanın önüne) veya **Sil** ile düzenle.
+4. Sayfayı okumak için çift tıkla ya da büyüteç simgesine bas.
 5. Hiç sayfa seçili değilken **Hepsini tek PDF'te birleştir**, sayfa seçiliyken **… sayfayı yeni PDF olarak kaydet** düğmesini kullan.
 
 Kaydetmek her zaman yeni bir dosya oluşturur; orijinal dosyalarına dokunulmaz.

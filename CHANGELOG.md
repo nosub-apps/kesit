@@ -6,13 +6,19 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürüm numaral
 
 ### Eklendi / Added
 
+- Seçili sayfaları sürükleyip istenen yere bırakma / Drag selected pages and drop them anywhere
+
+### Düzeltildi / Fixed
+
+- Sayfaya tıklayınca seçimin geç görünmesi / Selection appearing late after clicking a page
+
+## [1.0.0] - 2026-12-19
+
+### Eklendi / Added
+
 - PDF birleştirme, bölme, sayfa sıralama, döndürme ve silme / Combine, split, reorder, rotate and delete PDF pages
 - Türkçe ve İngilizce, Açık/Koyu/Sistem tema / Turkish and English, Light/Dark/System theme
 - Her sayfada kaynak dosya ve sayfa numarası, uzun dosyalar tek karta katlanır / Each page shows its source file and page; long files fold into one card
 - Sayfa numarasıyla seçim, konuma taşıma / Select by page number, move to position
 - Keskin kalan yakınlaştırmalı önizleme / Preview that stays sharp when zoomed
 - Uygulama ikonu / App icon
-
-### Değişti / Changed
-
-### Düzeltildi / Fixed

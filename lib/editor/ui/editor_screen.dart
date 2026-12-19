@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +13,7 @@ import '../domain/page_run.dart';
 import 'editor_toolbar.dart';
 import 'error_messages.dart';
 import 'number_dialogs.dart';
+import 'page_drag.dart';
 import 'page_tile.dart';
 import 'preview_screen.dart';
 import 'stack_tile.dart';
@@ -42,9 +45,19 @@ class _EditorScreenState extends State<EditorScreen> {
   final Set<int> _userToggled = {};
   double _tileWidth = 160;
   int? _lastTapped;
+  DateTime _lastTapTime = DateTime(0);
+  final _scroll = ScrollController();
+  Timer? _autoScroll;
+  double _autoScrollSpeed = 0;
+
+  /// Çift tıklama için ayrı bir dinleyici kullanılmaz: o, her tek tıklamayı ikinci tıklama
+  /// gelir mi diye bekletiyordu. Tıklama hemen işlenir, kısa sürede ikincisi gelirse önizleme açılır.
+  static const _doubleTapWindow = Duration(milliseconds: 350);
 
   @override
   void dispose() {
+    _autoScroll?.cancel();
+    _scroll.dispose();
     _editor.dispose();
     super.dispose();
   }
@@ -90,6 +103,17 @@ class _EditorScreenState extends State<EditorScreen> {
   });
 
   void _tapPage(int index) {
+    final now = DateTime.now();
+    final isDoubleTap =
+        _lastTapped == index && now.difference(_lastTapTime) < _doubleTapWindow;
+    _lastTapTime = now;
+    if (isDoubleTap) {
+      // İlk tıklamanın seçimi geri alınır; çift tıklama yalnızca önizleme içindir.
+      _editor.toggleSelection(index);
+      _lastTapTime = DateTime(0);
+      _preview(index);
+      return;
+    }
     final last = _lastTapped;
     if (HardwareKeyboard.instance.isShiftPressed && last != null) {
       _editor.selectRange(last, index);
@@ -97,6 +121,50 @@ class _EditorScreenState extends State<EditorScreen> {
       _editor.toggleSelection(index);
     }
     _lastTapped = index;
+  }
+
+  void _startDrag(int index) {
+    if (!_editor.selected.contains(index)) _editor.selectOnly(index);
+  }
+
+  /// Sürüklerken imleç ekranın üst ya da alt kenarına yaklaşınca liste kendiliğinden kayar.
+  void _dragUpdate(Offset global) {
+    const edge = 80.0;
+    const maxSpeed = 24.0;
+    final box = context.findRenderObject() as RenderBox;
+    final y = box.globalToLocal(global).dy;
+    final height = box.size.height;
+    if (y < edge + kToolbarHeight) {
+      _autoScrollSpeed =
+          -maxSpeed * (1 - (y - kToolbarHeight).clamp(0, edge) / edge);
+    } else if (y > height - edge - 72) {
+      _autoScrollSpeed =
+          maxSpeed * (1 - (height - 72 - y).clamp(0, edge) / edge);
+    } else {
+      _autoScrollSpeed = 0;
+    }
+    _autoScroll ??= Timer.periodic(const Duration(milliseconds: 16), (_) {
+      if (_autoScrollSpeed == 0 || !_scroll.hasClients) return;
+      final p = _scroll.position;
+      _scroll.jumpTo(
+        (p.pixels + _autoScrollSpeed).clamp(
+          p.minScrollExtent,
+          p.maxScrollExtent,
+        ),
+      );
+    });
+  }
+
+  void _endDrag() {
+    _autoScroll?.cancel();
+    _autoScroll = null;
+    _autoScrollSpeed = 0;
+  }
+
+  /// [targetIndex] sayfasının önüne ya da arkasına bırakır. Bırakılan yer seçimin içindeyse bir şey olmaz.
+  void _drop(int targetIndex, bool before) {
+    if (_editor.selected.contains(targetIndex)) return;
+    _editor.moveSelectedTo(before ? targetIndex + 1 : targetIndex + 2);
   }
 
   void _preview(int index) => Navigator.of(context).push(
@@ -148,6 +216,21 @@ class _EditorScreenState extends State<EditorScreen> {
     return '$base-kesit.pdf';
   }
 
+  bool get _canZoomIn => _tileWidth < _maxTileWidth;
+  bool get _canZoomOut => _tileWidth > _minTileWidth;
+
+  void _startOver() {
+    _collapsed.clear();
+    _userToggled.clear();
+    _editor.clear();
+  }
+
+  void _openSettings() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => SettingsScreen(controller: widget.settings),
+    ),
+  );
+
   void _zoom(double factor) => setState(
     () =>
         _tileWidth = (_tileWidth * factor).clamp(_minTileWidth, _maxTileWidth),
@@ -159,6 +242,7 @@ class _EditorScreenState extends State<EditorScreen> {
     return ListenableBuilder(
       listenable: _editor,
       builder: (context, _) {
+        final narrow = MediaQuery.sizeOf(context).width < 720;
         final fileCount = _editor.runs.map((r) => r.sourceId).toSet().length;
         return Scaffold(
           appBar: AppBar(
@@ -178,31 +262,21 @@ class _EditorScreenState extends State<EditorScreen> {
               ],
             ),
             actions: [
-              if (_editor.hasPages) ...[
+              if (_editor.hasPages && !narrow) ...[
                 IconButton(
                   icon: const Icon(Icons.zoom_out),
                   tooltip: t.zoomOut,
-                  onPressed: _tileWidth > _minTileWidth
-                      ? () => _zoom(1 / 1.3)
-                      : null,
+                  onPressed: _canZoomOut ? () => _zoom(1 / 1.3) : null,
                 ),
                 IconButton(
                   icon: const Icon(Icons.zoom_in),
                   tooltip: t.zoomIn,
-                  onPressed: _tileWidth < _maxTileWidth
-                      ? () => _zoom(1.3)
-                      : null,
+                  onPressed: _canZoomIn ? () => _zoom(1.3) : null,
                 ),
                 IconButton(
                   icon: const Icon(Icons.restart_alt),
                   tooltip: t.startOver,
-                  onPressed: _editor.busy
-                      ? null
-                      : () {
-                          _collapsed.clear();
-                          _userToggled.clear();
-                          _editor.clear();
-                        },
+                  onPressed: _editor.busy ? null : _startOver,
                 ),
                 const SizedBox(width: 8),
                 FilledButton.tonalIcon(
@@ -211,15 +285,48 @@ class _EditorScreenState extends State<EditorScreen> {
                   onPressed: _editor.busy ? null : _addFiles,
                 ),
               ],
-              IconButton(
-                icon: const Icon(Icons.settings),
-                tooltip: t.settingsTitle,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => SettingsScreen(controller: widget.settings),
-                  ),
+              if (_editor.hasPages && narrow)
+                IconButton(
+                  icon: const Icon(Icons.add),
+                  tooltip: t.addPdf,
+                  onPressed: _editor.busy ? null : _addFiles,
                 ),
-              ),
+              if (narrow && _editor.hasPages)
+                MenuAnchor(
+                  menuChildren: [
+                    MenuItemButton(
+                      leadingIcon: const Icon(Icons.zoom_in),
+                      onPressed: _canZoomIn ? () => _zoom(1.3) : null,
+                      child: Text(t.zoomIn),
+                    ),
+                    MenuItemButton(
+                      leadingIcon: const Icon(Icons.zoom_out),
+                      onPressed: _canZoomOut ? () => _zoom(1 / 1.3) : null,
+                      child: Text(t.zoomOut),
+                    ),
+                    MenuItemButton(
+                      leadingIcon: const Icon(Icons.restart_alt),
+                      onPressed: _editor.busy ? null : _startOver,
+                      child: Text(t.startOver),
+                    ),
+                    MenuItemButton(
+                      leadingIcon: const Icon(Icons.settings),
+                      onPressed: _openSettings,
+                      child: Text(t.settingsTitle),
+                    ),
+                  ],
+                  builder: (context, menu, _) => IconButton(
+                    icon: const Icon(Icons.more_vert),
+                    tooltip: t.moreActions,
+                    onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+                  ),
+                )
+              else
+                IconButton(
+                  icon: const Icon(Icons.settings),
+                  tooltip: t.settingsTitle,
+                  onPressed: _openSettings,
+                ),
             ],
           ),
           bottomNavigationBar: _editor.hasPages
@@ -261,12 +368,15 @@ class _EditorScreenState extends State<EditorScreen> {
   Widget _pages(AppLocalizations t) {
     final items = _items();
     return CustomScrollView(
+      controller: _scroll,
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           sliver: SliverToBoxAdapter(
             child: Text(
-              t.selectionHint,
+              DraggablePage.isTouch
+                  ? t.selectionHintTouch
+                  : t.selectionHintDesktop,
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
@@ -297,6 +407,24 @@ class _EditorScreenState extends State<EditorScreen> {
 
   Widget _pageTile(AppLocalizations t, int i, bool collapsible) {
     final page = _editor.pages[i];
+    final count = _editor.selected.contains(i) ? _editor.selected.length : 1;
+    return PageDropTarget(
+      key: ValueKey(('drop', page, i)),
+      index: i,
+      onDrop: (_, before) => _drop(i, before),
+      child: DraggablePage(
+        index: i,
+        feedbackLabel: t.dragCount(count),
+        onDragStarted: () => _startDrag(i),
+        onDragUpdate: _dragUpdate,
+        onDragEnd: _endDrag,
+        child: _plainPageTile(t, i, collapsible),
+      ),
+    );
+  }
+
+  Widget _plainPageTile(AppLocalizations t, int i, bool collapsible) {
+    final page = _editor.pages[i];
     return PageTile(
       key: ValueKey(Object.hash(page, i)),
       document: widget.engine.document(page.sourceId),
@@ -315,7 +443,19 @@ class _EditorScreenState extends State<EditorScreen> {
     );
   }
 
-  Widget _stackTile(AppLocalizations t, PageRun run) => StackTile(
+  Widget _stackTile(AppLocalizations t, PageRun run) => PageDropTarget(
+    key: ValueKey(('drop-stack', run)),
+    index: run.start,
+    onDrop: (_, before) {
+      final selectedInside = [for (var i = run.start; i < run.end; i++) i]
+          .any(_editor.selected.contains);
+      if (selectedInside) return;
+      _editor.moveSelectedTo(before ? run.start + 1 : run.end + 1);
+    },
+    child: _plainStackTile(t, run),
+  );
+
+  Widget _plainStackTile(AppLocalizations t, PageRun run) => StackTile(
     key: ValueKey(('stack', run)),
     document: widget.engine.document(run.sourceId),
     run: run,

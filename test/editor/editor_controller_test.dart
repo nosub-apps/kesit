@@ -220,6 +220,15 @@ void main() {
     });
   });
 
+  test('selectOnly onceki secimi birakip tek sayfa secer', () async {
+    final c = await editorWith([3]);
+    c
+      ..toggleSelection(0)
+      ..toggleSelection(1)
+      ..selectOnly(2);
+    expect(c.selected, {2});
+  });
+
   group('aralik secimi', () {
     test('shift ile iki yonde aralik secer', () async {
       final c = await editorWith([6]);

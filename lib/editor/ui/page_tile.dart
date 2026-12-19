@@ -46,8 +46,6 @@ class PageTile extends StatelessWidget {
       label: '$label, $sourceLabel',
       child: InkWell(
         onTap: onTap,
-        onDoubleTap: onPreview,
-        onLongPress: onPreview,
         borderRadius: BorderRadius.circular(8),
         child: Container(
           padding: const EdgeInsets.fromLTRB(6, 6, 6, 2),
