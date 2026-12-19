@@ -78,7 +78,7 @@ jobs:
       - name: Kurulum paketi
         run: packaging/package.sh ${{ matrix.target }} 0.0.0
       - if: matrix.target != 'apk'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: deneme-${{ matrix.target }}
           path: dist/*
