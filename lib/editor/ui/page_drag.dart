@@ -27,7 +27,8 @@ class DraggablePage extends StatelessWidget {
   final VoidCallback onDragEnd;
   final Widget child;
 
-  static bool get _touch =>
+  /// Yönlendirme metinleri de buna göre seçilir: dokunmatikte Shift ya da çift tıklama yok.
+  static bool get isTouch =>
       defaultTargetPlatform == TargetPlatform.android ||
       defaultTargetPlatform == TargetPlatform.iOS;
 
@@ -56,7 +57,7 @@ class DraggablePage extends StatelessWidget {
       ),
     );
     final dimmed = Opacity(opacity: 0.35, child: child);
-    if (_touch) {
+    if (isTouch) {
       return LongPressDraggable<PageDragData>(
         data: PageDragData(index),
         dragAnchorStrategy: pointerDragAnchorStrategy,
