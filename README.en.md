@@ -96,7 +96,7 @@ Not listed? [Open an issue](https://github.com/nosub-apps/kesit/issues/new/choos
 | shared_preferences | Keeps your language and theme choice on your device only |
 | pdfrx (PDFium) | Opens, combines and rotates PDFs on the device |
 | file_picker | Uses the system's open and save dialogs |
-| Inno Setup, AppImage | Build the Windows installer and the Linux package; nothing from them ships inside the app |
+| Inno Setup, appimagetool | Build the Windows installer and the Linux AppImage |
 
 ## Building from source
 

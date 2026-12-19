@@ -96,7 +96,7 @@ Listede yoksa [issue aç](https://github.com/nosub-apps/kesit/issues/new/choose)
 | shared_preferences | Dil ve tema seçimini yalnızca cihazda saklar |
 | pdfrx (PDFium) | PDF'leri cihazda açar, birleştirir ve döndürür |
 | file_picker | Sistemin dosya açma ve kaydetme pencerelerini kullanır |
-| Inno Setup, AppImage | Windows kurulum programını ve Linux paketini üretir; uygulamaya eklenmez |
+| Inno Setup, appimagetool | Windows kurulum programını ve Linux AppImage paketini üretir |
 
 ## Kaynaktan derleme
 
