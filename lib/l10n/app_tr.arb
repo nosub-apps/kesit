@@ -62,5 +62,6 @@
   "stackPages": "{count} sayfa · {from}–{to}",
   "dragCount": "{count, plural, =1{1 sayfa} other{{count} sayfa}}",
   "selectionHintDesktop": "Seçmek için sayfaya tıkla; Shift ile tıklarsan aradaki sayfalar da seçilir. Taşımak için sayfaları sürükle. Önizlemek için çift tıkla ya da büyüteci kullan. Uzun dosyalar tek karta katlanır.",
-  "selectionHintTouch": "Seçmek için sayfaya dokun. Taşımak için basılı tutup sürükle. Önizlemek için iki kez dokun ya da büyüteci kullan. Uzun dosyalar tek karta katlanır."
+  "selectionHintTouch": "Seçmek için sayfaya dokun. Taşımak için basılı tutup sürükle. Önizlemek için iki kez dokun ya da büyüteci kullan. Uzun dosyalar tek karta katlanır.",
+  "moreActions": "Diğer"
 }

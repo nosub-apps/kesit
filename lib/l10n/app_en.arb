@@ -175,5 +175,6 @@
     }
   },
   "selectionHintDesktop": "Click a page to select it; shift-click selects a range. Drag pages to move them. Double-click or use the magnifier to preview. Long files fold into a single card.",
-  "selectionHintTouch": "Tap a page to select it. Press and hold, then drag to move pages. Double-tap or use the magnifier to preview. Long files fold into a single card."
+  "selectionHintTouch": "Tap a page to select it. Press and hold, then drag to move pages. Double-tap or use the magnifier to preview. Long files fold into a single card.",
+  "moreActions": "More"
 }

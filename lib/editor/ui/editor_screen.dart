@@ -216,6 +216,21 @@ class _EditorScreenState extends State<EditorScreen> {
     return '$base-kesit.pdf';
   }
 
+  bool get _canZoomIn => _tileWidth < _maxTileWidth;
+  bool get _canZoomOut => _tileWidth > _minTileWidth;
+
+  void _startOver() {
+    _collapsed.clear();
+    _userToggled.clear();
+    _editor.clear();
+  }
+
+  void _openSettings() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => SettingsScreen(controller: widget.settings),
+    ),
+  );
+
   void _zoom(double factor) => setState(
     () =>
         _tileWidth = (_tileWidth * factor).clamp(_minTileWidth, _maxTileWidth),
@@ -227,6 +242,7 @@ class _EditorScreenState extends State<EditorScreen> {
     return ListenableBuilder(
       listenable: _editor,
       builder: (context, _) {
+        final narrow = MediaQuery.sizeOf(context).width < 720;
         final fileCount = _editor.runs.map((r) => r.sourceId).toSet().length;
         return Scaffold(
           appBar: AppBar(
@@ -246,31 +262,21 @@ class _EditorScreenState extends State<EditorScreen> {
               ],
             ),
             actions: [
-              if (_editor.hasPages) ...[
+              if (_editor.hasPages && !narrow) ...[
                 IconButton(
                   icon: const Icon(Icons.zoom_out),
                   tooltip: t.zoomOut,
-                  onPressed: _tileWidth > _minTileWidth
-                      ? () => _zoom(1 / 1.3)
-                      : null,
+                  onPressed: _canZoomOut ? () => _zoom(1 / 1.3) : null,
                 ),
                 IconButton(
                   icon: const Icon(Icons.zoom_in),
                   tooltip: t.zoomIn,
-                  onPressed: _tileWidth < _maxTileWidth
-                      ? () => _zoom(1.3)
-                      : null,
+                  onPressed: _canZoomIn ? () => _zoom(1.3) : null,
                 ),
                 IconButton(
                   icon: const Icon(Icons.restart_alt),
                   tooltip: t.startOver,
-                  onPressed: _editor.busy
-                      ? null
-                      : () {
-                          _collapsed.clear();
-                          _userToggled.clear();
-                          _editor.clear();
-                        },
+                  onPressed: _editor.busy ? null : _startOver,
                 ),
                 const SizedBox(width: 8),
                 FilledButton.tonalIcon(
@@ -279,15 +285,48 @@ class _EditorScreenState extends State<EditorScreen> {
                   onPressed: _editor.busy ? null : _addFiles,
                 ),
               ],
-              IconButton(
-                icon: const Icon(Icons.settings),
-                tooltip: t.settingsTitle,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => SettingsScreen(controller: widget.settings),
-                  ),
+              if (_editor.hasPages && narrow)
+                IconButton(
+                  icon: const Icon(Icons.add),
+                  tooltip: t.addPdf,
+                  onPressed: _editor.busy ? null : _addFiles,
                 ),
-              ),
+              if (narrow && _editor.hasPages)
+                MenuAnchor(
+                  menuChildren: [
+                    MenuItemButton(
+                      leadingIcon: const Icon(Icons.zoom_in),
+                      onPressed: _canZoomIn ? () => _zoom(1.3) : null,
+                      child: Text(t.zoomIn),
+                    ),
+                    MenuItemButton(
+                      leadingIcon: const Icon(Icons.zoom_out),
+                      onPressed: _canZoomOut ? () => _zoom(1 / 1.3) : null,
+                      child: Text(t.zoomOut),
+                    ),
+                    MenuItemButton(
+                      leadingIcon: const Icon(Icons.restart_alt),
+                      onPressed: _editor.busy ? null : _startOver,
+                      child: Text(t.startOver),
+                    ),
+                    MenuItemButton(
+                      leadingIcon: const Icon(Icons.settings),
+                      onPressed: _openSettings,
+                      child: Text(t.settingsTitle),
+                    ),
+                  ],
+                  builder: (context, menu, _) => IconButton(
+                    icon: const Icon(Icons.more_vert),
+                    tooltip: t.moreActions,
+                    onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+                  ),
+                )
+              else
+                IconButton(
+                  icon: const Icon(Icons.settings),
+                  tooltip: t.settingsTitle,
+                  onPressed: _openSettings,
+                ),
             ],
           ),
           bottomNavigationBar: _editor.hasPages
