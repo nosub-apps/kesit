@@ -1,0 +1,69 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:pdfrx/pdfrx.dart';
+
+import '../domain/page_ref.dart';
+
+class PageTile extends StatelessWidget {
+  const PageTile({
+    super.key,
+    required this.document,
+    required this.page,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final PdfDocument? document;
+  final PageRef page;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final original = document?.pages[page.pageIndex].rotation.index ?? 0;
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: selected ? colors.primary : colors.outlineVariant,
+              width: selected ? 3 : 1,
+            ),
+            color: selected
+                ? colors.primaryContainer
+                : colors.surfaceContainerLow,
+          ),
+          child: Column(
+            children: [
+              Expanded(
+                child: PdfPageView(
+                  document: document,
+                  pageNumber: page.pageIndex + 1,
+                  rotationOverride: PdfPageRotation
+                      .values[(original + page.quarterTurns) & 3],
+                  maximumDpi: 72,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelMedium,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

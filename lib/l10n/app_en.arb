@@ -1,0 +1,77 @@
+{
+  "@@locale": "en",
+  "appTitle": "Kesit",
+  "settingsTitle": "Settings",
+  "languageSection": "Language",
+  "themeSection": "Theme",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSystem": "Match system",
+  "settingsSaveError": "Couldn't save your settings. They'll apply until you close the app. Check that your device has free storage, then try again.",
+  "emptyTitle": "Add a PDF to get started",
+  "emptyBody": "Combine files, split out pages, reorder, rotate or remove them. Everything happens on this device.",
+  "addPdf": "Add PDF",
+  "pickDialogTitle": "Choose PDF files",
+  "selectAll": "Select all",
+  "clearSelection": "Clear selection",
+  "rotate": "Rotate",
+  "delete": "Delete",
+  "moveBack": "Move earlier",
+  "moveForward": "Move later",
+  "saveAll": "Save as PDF",
+  "saveSelected": "Save selected pages",
+  "startOver": "Start over",
+  "saveDialogTitle": "Save PDF",
+  "saved": "Saved. Your original files weren't changed.",
+  "selectedCount": "{count, plural, =1{1 page selected} other{{count} pages selected}}",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pageLabel": "Page {number}",
+  "@pageLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "errorEncrypted": "{file} is password-protected. Remove the password in another app, then add it again.",
+  "@errorEncrypted": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "errorCorrupt": "{file} couldn't be opened. It may be damaged or not a real PDF. Try opening it in another PDF viewer to check.",
+  "@errorCorrupt": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "errorTooLarge": "{file} is larger than 300 MB, which Kesit can't handle safely. Split it with another tool first.",
+  "@errorTooLarge": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "errorUnreadable": "{file} couldn't be read. Check that the file still exists and that you can open it.",
+  "@errorUnreadable": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "errorNothingToSave": "There are no pages to save. Add a PDF or select some pages first.",
+  "errorBuildFailed": "The new PDF couldn't be created. Try again; if it keeps happening, save fewer pages at a time.",
+  "errorSaveFailed": "The file couldn't be saved. Pick another folder and make sure there's free space."
+}
