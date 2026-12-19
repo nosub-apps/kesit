@@ -18,8 +18,6 @@
   "delete": "Delete",
   "moveBack": "Move earlier",
   "moveForward": "Move later",
-  "saveAll": "Save as PDF",
-  "saveSelected": "Save selected pages",
   "startOver": "Start over",
   "saveDialogTitle": "Save PDF",
   "saved": "Saved. Your original files weren't changed.",
@@ -73,5 +71,86 @@
   },
   "errorNothingToSave": "There are no pages to save. Add a PDF or select some pages first.",
   "errorBuildFailed": "The new PDF couldn't be created. Try again; if it keeps happening, save fewer pages at a time.",
-  "errorSaveFailed": "The file couldn't be saved. Pick another folder and make sure there's free space."
+  "errorSaveFailed": "The file couldn't be saved. Pick another folder and make sure there's free space.",
+  "saveAllLong": "Combine all into one PDF",
+  "saveSelectedLong": "{count, plural, =1{Save 1 page as a new PDF} other{Save {count} pages as a new PDF}}",
+  "@saveSelectedLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "summary": "{files, plural, =1{1 file} other{{files} files}} · {pages, plural, =1{1 page} other{{pages} pages}}",
+  "@summary": {
+    "placeholders": {
+      "files": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "runPages": "Pages {from}–{to}",
+  "@runPages": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "expand": "Show pages",
+  "collapse": "Hide pages",
+  "selectFilePages": "Select this file's pages",
+  "moveFileUp": "Move file up",
+  "moveFileDown": "Move file down",
+  "removeFile": "Remove from list",
+  "select": "Select",
+  "selectByNumber": "Select by page number…",
+  "selectByNumberTitle": "Select pages",
+  "selectByNumberHint": "For example: 1-10, 15",
+  "selectByNumberError": "Enter page numbers between 1 and {max}, like 1-10, 15.",
+  "@selectByNumberError": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "move": "Move…",
+  "moveTitle": "Move selected pages",
+  "moveToStart": "To the beginning",
+  "moveToEnd": "To the end",
+  "moveBefore": "Before page",
+  "moveBeforeError": "Enter a page number between 1 and {max}.",
+  "@moveBeforeError": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "cancel": "Cancel",
+  "apply": "Apply",
+  "preview": "Preview",
+  "previewTitle": "Page {number} of {total}",
+  "@previewTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "zoomIn": "Larger thumbnails",
+  "zoomOut": "Smaller thumbnails",
+  "selectionHint": "Tap a page to select it. Shift-click selects a range. Double-click or long-press to preview."
 }

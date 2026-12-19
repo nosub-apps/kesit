@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+import 'page_range_parser.dart';
 import 'page_ref.dart';
+import 'page_run.dart';
 import 'pdf_engine.dart';
 import 'picked_file.dart';
 
@@ -69,6 +71,25 @@ class EditorController extends ChangeNotifier {
     }
   }
 
+  /// Art arda aynı dosyadan gelen sayfa grupları.
+  List<PageRun> get runs {
+    final result = <PageRun>[];
+    var start = 0;
+    for (var i = 1; i <= _pages.length; i++) {
+      if (i == _pages.length || _pages[i].sourceId != _pages[start].sourceId) {
+        result.add(
+          PageRun(
+            sourceId: _pages[start].sourceId,
+            start: start,
+            length: i - start,
+          ),
+        );
+        start = i;
+      }
+    }
+    return result;
+  }
+
   void toggleSelection(int index) {
     if (!_selected.remove(index)) _selected.add(index);
     notifyListeners();
@@ -79,6 +100,35 @@ class EditorController extends ChangeNotifier {
       ..clear()
       ..addAll([for (var i = 0; i < _pages.length; i++) i]);
     notifyListeners();
+  }
+
+  /// Shift ile tıklama: iki sayfa arasındaki her şeyi seçime ekler.
+  void selectRange(int from, int to) {
+    final (a, b) = from <= to ? (from, to) : (to, from);
+    _selected.addAll([for (var i = a; i <= b; i++) i]);
+    notifyListeners();
+  }
+
+  /// Bir dosya grubunun bütün sayfalarını seçer; hepsi zaten seçiliyse seçimden çıkarır.
+  void toggleRunSelection(PageRun run) {
+    final indices = [for (var i = run.start; i < run.end; i++) i];
+    if (indices.every(_selected.contains)) {
+      _selected.removeAll(indices);
+    } else {
+      _selected.addAll(indices);
+    }
+    notifyListeners();
+  }
+
+  /// "1-10, 15" biçimindeki sayfaları seçer. Giriş geçersizse false döner, seçim değişmez.
+  bool selectByText(String input) {
+    final indices = parsePageRanges(input, _pages.length);
+    if (indices == null) return false;
+    _selected
+      ..clear()
+      ..addAll(indices);
+    notifyListeners();
+    return true;
   }
 
   void clearSelection() {
@@ -122,6 +172,52 @@ class EditorController extends ChangeNotifier {
     _selected
       ..clear()
       ..addAll(moved);
+    notifyListeners();
+  }
+
+  /// Seçili sayfaları sıralarını koruyarak [position] numaralı sayfanın önüne taşır.
+  /// [position] 1 tabanlıdır; sayfa sayısından büyükse sona taşınır.
+  void moveSelectedTo(int position) {
+    if (_selected.isEmpty) return;
+    final order = _selected.toList()..sort();
+    final target = (position - 1).clamp(0, _pages.length);
+    final moving = [for (final i in order) _pages[i]];
+    final before = order.where((i) => i < target).length;
+    final rest = [
+      for (var i = 0; i < _pages.length; i++)
+        if (!_selected.contains(i)) _pages[i],
+    ];
+    final insertAt = target - before;
+    rest.insertAll(insertAt, moving);
+    _pages
+      ..clear()
+      ..addAll(rest);
+    _selected
+      ..clear()
+      ..addAll([for (var i = 0; i < moving.length; i++) insertAt + i]);
+    notifyListeners();
+  }
+
+  /// Bir dosya grubunu komşu grubun önüne (-1) ya da arkasına (+1) taşır.
+  void moveRun(PageRun run, int direction) {
+    final all = runs;
+    final index = all.indexOf(run);
+    final neighbor = index + direction;
+    if (index < 0 || neighbor < 0 || neighbor >= all.length) return;
+    final first = direction == -1 ? all[neighbor] : run;
+    final second = direction == -1 ? run : all[neighbor];
+    final swapped = [
+      ..._pages.sublist(second.start, second.end),
+      ..._pages.sublist(first.start, first.end),
+    ];
+    _pages.replaceRange(first.start, second.end, swapped);
+    _selected.clear();
+    notifyListeners();
+  }
+
+  void removeRun(PageRun run) {
+    _pages.removeRange(run.start, run.end);
+    _selected.clear();
     notifyListeners();
   }
 

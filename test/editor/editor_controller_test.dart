@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kesit/editor/domain/editor_controller.dart';
 import 'package:kesit/editor/domain/page_ref.dart';
+import 'package:kesit/editor/domain/page_run.dart';
 import 'package:kesit/editor/domain/pdf_engine.dart';
 import 'package:kesit/editor/domain/picked_file.dart';
 
@@ -187,6 +188,108 @@ void main() {
       expect(error, EditorError.buildFailed);
       expect(c.busy, isFalse);
     });
+  });
+
+  group('dosya gruplari', () {
+    test('ardisik ayni kaynakli sayfalar tek grup olur', () async {
+      final c = await editorWith([3, 2]);
+      expect(c.runs, const [
+        PageRun(sourceId: 0, start: 0, length: 3),
+        PageRun(sourceId: 1, start: 3, length: 2),
+      ]);
+    });
+
+    test('sayfa tasininca grup bolunur', () async {
+      final c = await editorWith([3, 1]);
+      c
+        ..toggleSelection(3)
+        ..moveSelectedTo(2);
+      expect(c.runs.map((r) => r.length), [1, 1, 2]);
+    });
+
+    test('bos calisma alaninda grup yok', () {
+      expect(EditorController(FakePdfEngine()).runs, isEmpty);
+    });
+
+    test('grup secimi acilip kapanir', () async {
+      final c = await editorWith([2, 2]);
+      c.toggleRunSelection(c.runs[1]);
+      expect(c.selected, {2, 3});
+      c.toggleRunSelection(c.runs[1]);
+      expect(c.selected, isEmpty);
+    });
+
+    test('grup one ve arkaya tasinir, kenarda tasinmaz', () async {
+      final c = await editorWith([2, 1, 1]);
+      c.moveRun(c.runs[2], -1);
+      expect(labels(c), ['0.0', '0.1', '2.0', '1.0']);
+      c.moveRun(c.runs[0], 1);
+      expect(labels(c), ['2.0', '0.0', '0.1', '1.0']);
+      c.moveRun(c.runs[0], -1);
+      expect(labels(c), ['2.0', '0.0', '0.1', '1.0']);
+      c.moveRun(c.runs.last, 1);
+      expect(labels(c), ['2.0', '0.0', '0.1', '1.0']);
+    });
+
+    test('grup kaldirilir', () async {
+      final c = await editorWith([2, 1]);
+      c.toggleSelection(0);
+      c.removeRun(c.runs[0]);
+      expect(labels(c), ['1.0']);
+      expect(c.hasSelection, isFalse);
+    });
+  });
+
+  group('aralik secimi', () {
+    test('shift ile iki yonde aralik secer', () async {
+      final c = await editorWith([6]);
+      c.selectRange(1, 3);
+      expect(c.selected, {1, 2, 3});
+      c.selectRange(5, 4);
+      expect(c.selected, {1, 2, 3, 4, 5});
+    });
+
+    test('metinle secim gecerliyse secimi degistirir, degilse korur', () async {
+      final c = await editorWith([10]);
+      expect(c.selectByText('1-3, 7'), isTrue);
+      expect(c.selected, {0, 1, 2, 6});
+      expect(c.selectByText('20'), isFalse);
+      expect(c.selected, {0, 1, 2, 6});
+    });
+  });
+
+  group('konuma tasima', () {
+    test('sondaki sayfalari basa tasir ve secili tutar', () async {
+      final c = await editorWith([5]);
+      c
+        ..toggleSelection(3)
+        ..toggleSelection(4)
+        ..moveSelectedTo(1);
+      expect(labels(c), ['0.3', '0.4', '0.0', '0.1', '0.2']);
+      expect(c.selected, {0, 1});
+    });
+
+    test('bastaki sayfalari belirtilen sayfanin onune tasir', () async {
+      final c = await editorWith([5]);
+      c
+        ..toggleSelection(0)
+        ..toggleSelection(1)
+        ..moveSelectedTo(5);
+      expect(labels(c), ['0.2', '0.3', '0.0', '0.1', '0.4']);
+    });
+
+    test(
+      'sayfa sayisindan buyuk konum sona tasir, secim yoksa degismez',
+      () async {
+        final c = await editorWith([3]);
+        c.moveSelectedTo(1);
+        expect(labels(c), ['0.0', '0.1', '0.2']);
+        c
+          ..toggleSelection(0)
+          ..moveSelectedTo(99);
+        expect(labels(c), ['0.1', '0.2', '0.0']);
+      },
+    );
   });
 
   test('bastan baslama her seyi temizler ve belgeleri kapatir', () async {
