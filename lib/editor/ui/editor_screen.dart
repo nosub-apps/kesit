@@ -335,7 +335,9 @@ class _EditorScreenState extends State<EditorScreen> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           sliver: SliverToBoxAdapter(
             child: Text(
-              t.selectionHint,
+              DraggablePage.isTouch
+                  ? t.selectionHintTouch
+                  : t.selectionHintDesktop,
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
