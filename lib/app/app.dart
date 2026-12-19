@@ -7,16 +7,19 @@ import '../l10n/gen/app_localizations.dart';
 import '../settings/domain/app_settings.dart';
 import '../settings/domain/settings_controller.dart';
 import '../theme/app_theme.dart';
+import '../update/domain/update_controller.dart';
 
 class App extends StatelessWidget {
   const App({
     super.key,
     required this.settings,
+    required this.updates,
     required this.engine,
     required this.files,
   });
 
   final SettingsController settings;
+  final UpdateController updates;
   final PdfrxEngine engine;
   final FileGateway files;
 
@@ -37,7 +40,12 @@ class App extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: _themeModes[settings.settings.theme],
-      home: EditorScreen(settings: settings, engine: engine, files: files),
+      home: EditorScreen(
+        settings: settings,
+        updates: updates,
+        engine: engine,
+        files: files,
+      ),
     ),
   );
 }

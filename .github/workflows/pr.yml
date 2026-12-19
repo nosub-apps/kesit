@@ -60,15 +60,18 @@ jobs:
           cache: true
       - run: flutter --disable-analytics
       - run: flutter build ${{ matrix.target }} --release
-      - name: APK internet izni istemiyor
+      - name: APK yalnizca beklenen izinleri istiyor
         if: matrix.target == 'apk'
         run: |
           manifest=$(find build/app/intermediates -path '*release*' -name AndroidManifest.xml | grep -i merged | head -1)
           if [ -z "$manifest" ]; then echo "Birlesik manifest bulunamadi"; exit 1; fi
           echo "Kontrol edilen: $manifest"
-          if grep -q 'android.permission.INTERNET' "$manifest"; then
-            echo "Release APK internet izni istiyor; Kesit ag kullanmamali."; exit 1
-          fi
+          # INTERNET ve paket kurma yalnizca istege bagli guncelleme denetimi icin; README Gizlilik'te yazar.
+          allowed='^(android\.permission\.INTERNET|android\.permission\.REQUEST_INSTALL_PACKAGES|io\.github\.nosubapps\.kesit\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION)$'
+          perms=$(grep -o 'uses-permission[^>]*android:name="[^"]*"' "$manifest" | sed 's/.*android:name="//; s/"$//' | sort -u)
+          echo "$perms"
+          unexpected=$(echo "$perms" | grep -Ev "$allowed" || true)
+          if [ -n "$unexpected" ]; then echo "Beklenmeyen izin: $unexpected"; exit 1; fi
       - name: Kurulum paketi
         if: matrix.target != 'apk'
         run: packaging/package.sh ${{ matrix.target }} 0.0.0

@@ -71,11 +71,22 @@ Windows ve macOS, ücretli geliştirici sertifikasıyla imzalanmamış uygulamal
 
 Kaydetmek her zaman yeni bir dosya oluşturur; orijinal dosyalarına dokunulmaz.
 
+### Güncelleme
+
+**Yeni sürümleri denetle** açıksa, yeni sürüm çıktığında üstte bir bant görünür.
+
+- Android ve kurulum programıyla kurulmuş Windows: **Güncelle**'ye bas, yeni sürüm indirilip kurulur. Android ilk seferde Kesit'e uygulama yükleme izni vermeni ister.
+- macOS, Linux ve zip'ten açılan Windows: **İndir**'e bas, indirme sayfası açılır. Yeni dosyayı eskisinin yerine koyman yeterli.
+
 ## Gizlilik
 
 - Topladığı veri: yok.
-- İnternet bağlantısı: kullanmaz. Android sürümü internet izni bile istemez.
+- PDF'lerin: hiçbir yere gönderilmez, her işlem cihazında yapılır.
 - Ayarların saklandığı yer: yalnızca senin cihazın.
+- İnternet bağlantısı: yalnızca **Yeni sürümleri denetle** açıksa. İlk açılışta sorulur, varsayılan kapalıdır; Ayarlar → Güncellemeler'den değiştirilir.
+  - Kesit açılırken `api.github.com` adresine "Kesit'in son sürümü hangisi?" diye sorar. GitHub bu sırada IP adresini, saati ve tarayıcı kimliği olarak yalnızca `Kesit` yazısını görür. Hesap, cihaz ya da dosya bilgisi gönderilmez.
+  - **Güncelle**'ye basarsan yeni paket ve `SHA256SUMS.txt` GitHub'dan indirilir. Paket bu listeyle doğrulanmadan kurulmaz.
+  - Android'de bu yüzden internet ve "uygulama yükleme" izinleri istenir. Denetim kapalıyken ikisi de kullanılmaz.
 
 ## Sık sorunlar
 

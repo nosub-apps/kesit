@@ -176,5 +176,50 @@
   },
   "selectionHintDesktop": "Click a page to select it; shift-click selects a range. Drag pages to move them. Double-click or use the magnifier to preview. Long files fold into a single card.",
   "selectionHintTouch": "Tap a page to select it. Press and hold, then drag to move pages. Double-tap or use the magnifier to preview. Long files fold into a single card.",
-  "moreActions": "More"
+  "moreActions": "More",
+  "updatesSection": "Updates",
+  "checkUpdatesTitle": "Check for new versions",
+  "checkUpdatesSubtitle": "When this is on, Kesit asks GitHub for the latest version each time it starts. Nothing about your files is sent.",
+  "checkNow": "Check now",
+  "updateDevBuild": "This copy was built from source, so it doesn't check for new versions.",
+  "updateChecking": "Checking…",
+  "updateUpToDate": "You're on the latest version ({version}).",
+  "@updateUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailable": "Kesit {version} is out.",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNow": "Update",
+  "updateDownload": "Download",
+  "updateLater": "Later",
+  "updateDownloading": "Downloading Kesit {version}…",
+  "@updateDownloading": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateInstalling": "The installer is open. Tap Install to finish.",
+  "updateNeedsPermission": "Allow Kesit to install apps on the screen that just opened, then tap Update again.",
+  "updateCheckFailed": "Couldn't check for a new version. Make sure you're online and try again.",
+  "updateDownloadFailed": "The update didn't finish downloading. Check your connection and try again.",
+  "updateChecksumFailed": "The download didn't pass verification, so it wasn't installed. Try again, or get the new version from the Releases page.",
+  "updateInstallFailed": "The installer couldn't start. You can get the new version from the Releases page.",
+  "retry": "Try again",
+  "updatePromptTitle": "Check for new versions?",
+  "updatePromptBody": "If you turn this on, Kesit asks GitHub for the latest version each time it starts and tells you when a new one is out. GitHub only sees your IP address; nothing about your files is sent. You can change this in Settings.",
+  "updatePromptNo": "Not now",
+  "updatePromptYes": "Turn on",
+  "updatePageFailed": "Couldn't open your browser. You can get the new version at github.com/nosub-apps/kesit/releases."
 }

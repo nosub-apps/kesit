@@ -6,6 +6,7 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürüm numaral
 
 ### Eklendi / Added
 
+- Yeni sürüm bildirimi ve uygulama içinden güncelleme (isteğe bağlı, varsayılan kapalı) / Optional new-version notice and in-app update (off by default)
 - Kurulum paketleri: Windows kurulum programı, macOS `.dmg`, Linux AppImage / Installers: Windows setup, macOS `.dmg`, Linux AppImage
 - Seçili sayfaları sürükleyip istenen yere bırakma / Drag selected pages and drop them anywhere
 

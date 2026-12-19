@@ -5,13 +5,19 @@ import 'package:kesit/editor/data/file_gateway.dart';
 import 'package:kesit/editor/data/pdfrx_engine.dart';
 import 'package:kesit/settings/domain/settings_controller.dart';
 
+import '../update/fake_update_ports.dart';
 import 'fake_settings_store.dart';
 
 void main() {
   testWidgets('dil ve tema yeniden baslatmadan degisir', (tester) async {
     final c = await SettingsController.load(FakeSettingsStore(), 'en');
     await tester.pumpWidget(
-      App(settings: c, engine: PdfrxEngine(), files: FileGateway()),
+      App(
+        settings: c,
+        updates: devBuildUpdates(),
+        engine: PdfrxEngine(),
+        files: FileGateway(),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -33,7 +39,12 @@ void main() {
       'en',
     );
     await tester.pumpWidget(
-      App(settings: c, engine: PdfrxEngine(), files: FileGateway()),
+      App(
+        settings: c,
+        updates: devBuildUpdates(),
+        engine: PdfrxEngine(),
+        files: FileGateway(),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Settings'));
