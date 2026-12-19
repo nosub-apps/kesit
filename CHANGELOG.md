@@ -6,11 +6,14 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürüm numaral
 
 ### Eklendi / Added
 
+- Kurulum paketleri: Windows kurulum programı, macOS `.dmg`, Linux AppImage / Installers: Windows setup, macOS `.dmg`, Linux AppImage
 - Seçili sayfaları sürükleyip istenen yere bırakma / Drag selected pages and drop them anywhere
 
 ### Düzeltildi / Fixed
 
 - Sayfaya tıklayınca seçimin geç görünmesi / Selection appearing late after clicking a page
+- Telefonda sıkışan alt araç çubuğu ve üst çubuk / Cramped toolbars on phones
+- Telefonda masaüstüne özgü ipuçlarının görünmesi / Desktop-only hints showing on phones
 
 ## [1.0.0] - 2026-12-19
 

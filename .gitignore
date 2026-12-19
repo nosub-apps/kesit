@@ -42,3 +42,4 @@ android/app/upload-keystore.*
 **/Flutter/ephemeral/
 **/flutter/ephemeral/
 **/Pods/
+dist/

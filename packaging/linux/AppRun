@@ -1,0 +1,4 @@
+#!/bin/sh
+# AppImage bagladigi klasorden uygulamayi baslatir.
+here="$(dirname "$(readlink -f "$0")")"
+exec "$here/usr/lib/kesit/kesit" "$@"

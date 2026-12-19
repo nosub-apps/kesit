@@ -14,35 +14,41 @@ En son sürümü [Releases](https://github.com/nosub-apps/kesit/releases/latest)
 
 | Cihazın | İndireceğin dosya |
 |---|---|
-| Windows | `kesit-SURUM-windows-x64.zip` |
-| macOS | `kesit-SURUM-macos.zip` |
-| Linux | `kesit-SURUM-linux-x64.tar.gz` |
+| Windows | `kesit-SURUM-windows-x64-setup.exe` |
+| macOS | `kesit-SURUM-macos.dmg` |
+| Linux | `kesit-SURUM-linux-x86_64.AppImage` |
 | Android | `kesit-SURUM-android.apk` |
+
+Kurmadan kullanmak istersen Windows için `windows-x64.zip`, Linux için `linux-x64.tar.gz` dosyası da var: açıp içindeki `kesit` dosyasını çalıştırman yeterli.
 
 ## Kurulum
 
 ### Windows
 
-1. Zip dosyasını indir, sağ tıklayıp **Tümünü ayıkla**'yı seç.
-2. Çıkan klasördeki `kesit.exe` dosyasına çift tıkla.
-3. "Windows bilgisayarınızı korudu" uyarısı çıkarsa **Ek bilgi**'ye, sonra **Yine de çalıştır**'a tıkla.
+1. `setup.exe` dosyasını indir ve çift tıkla.
+2. "Windows bilgisayarınızı korudu" uyarısı çıkarsa **Ek bilgi**'ye, sonra **Yine de çalıştır**'a tıkla.
+3. Kurulum yalnızca senin hesabına yapılır, yönetici şifresi istemez. **İleri** ile ilerleyip **Bitir**'e tıkla. Kesit Başlat menüsünde yer alır.
+
+Kaldırmak için: **Ayarlar → Uygulamalar → Yüklü uygulamalar**'da Kesit'i bul, **Kaldır**'a tıkla.
 
 ### macOS
 
-1. Zip dosyasını indir ve çift tıklayarak aç; `Kesit.app` çıkar.
-2. `Kesit.app`'i **Uygulamalar** klasörüne sürükle.
+1. `dmg` dosyasını indir ve çift tıkla. Açılan pencerede Kesit ve Uygulamalar klasörü görünür.
+2. Kesit'i Uygulamalar klasörünün üzerine sürükle.
 3. İlk açılışta "açılamıyor" uyarısı çıkarsa **Sistem Ayarları → Gizlilik ve Güvenlik**'e git, en altta Kesit için **Yine de Aç**'a tıkla.
 
 ### Linux
 
-1. `tar.gz` dosyasını indir ve dosya yöneticisinde sağ tıklayıp **Buraya çıkar**'ı seç.
-2. Çıkan klasördeki `kesit` dosyasına çift tıkla.
+1. `AppImage` dosyasını indir.
+2. Dosya yöneticisinde sağ tıklayıp **Özellikler → İzinler**'e gir, **Programın çalışmasına izin ver** kutusunu işaretle.
+3. Dosyaya çift tıkla. Kurulum gerekmez; istersen dosyayı istediğin klasöre taşıyabilirsin.
 
 ### Android
 
 1. Telefonundan `apk` dosyasını indir ve dokun.
 2. "Bilinmeyen kaynaklardan yükleme" izni istenirse, dosyayı açtığın uygulama (örneğin tarayıcı) için izin ver.
 3. **Yükle**'ye dokun.
+4. Play Protect uygulamanın engellendiğini söylerse ayrıntıları açıp **Yine de yükle**'ye dokun. Bu uyarı, Google'a kayıtlı olmayan geliştiricilerin her uygulamasında çıkar.
 
 ### Neden uyarı çıkıyor?
 
@@ -77,6 +83,7 @@ Kaydetmek her zaman yeni bir dosya oluşturur; orijinal dosyalarına dokunulmaz.
 |---|---|
 | "Şifreli" hatası | Kesit şifreli PDF'leri açmaz. Şifreyi dosyayı oluşturan uygulamada kaldırıp yeniden ekle. |
 | "Açılamadı" hatası | Dosya bozuk olabilir. Başka bir PDF görüntüleyicide açılıyor mu kontrol et. |
+| Linux'ta AppImage açılmıyor | Bazı dağıtımlarda AppImage için ek paket gerekir. Onun yerine `tar.gz` dosyasını indirip açabilirsin. |
 | "300 MB'tan büyük" hatası | Bu boyuttaki dosyalar telefonlarda belleği aşabildiği için reddedilir. |
 
 Listede yoksa [issue aç](https://github.com/nosub-apps/kesit/issues/new/choose).
@@ -89,6 +96,7 @@ Listede yoksa [issue aç](https://github.com/nosub-apps/kesit/issues/new/choose)
 | shared_preferences | Dil ve tema seçimini yalnızca cihazda saklar |
 | pdfrx (PDFium) | PDF'leri cihazda açar, birleştirir ve döndürür |
 | file_picker | Sistemin dosya açma ve kaydetme pencerelerini kullanır |
+| Inno Setup, AppImage | Windows kurulum programını ve Linux paketini üretir; uygulamaya eklenmez |
 
 ## Kaynaktan derleme
 
@@ -101,7 +109,7 @@ flutter test
 flutter run
 ```
 
-Paket üretmek için: `flutter build linux` (ya da `windows`, `macos`, `apk`).
+Paket üretmek için: `flutter build linux` (ya da `windows`, `macos`, `apk`), ardından `packaging/package.sh linux 1.2.3`. Kurulum paketleri `dist/` klasörüne yazılır; Windows'ta [Inno Setup 6](https://jrsoftware.org/isinfo.php), Linux'ta `desktop-file-utils` gerekir.
 
 Sürüm yayımlama adımları proje yöneticileri için [docs/SURUM.md](docs/SURUM.md) dosyasında.
 
