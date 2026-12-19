@@ -92,23 +92,9 @@
       }
     }
   },
-  "runPages": "Pages {from}–{to}",
-  "@runPages": {
-    "placeholders": {
-      "from": {
-        "type": "int"
-      },
-      "to": {
-        "type": "int"
-      }
-    }
-  },
   "expand": "Show pages",
   "collapse": "Hide pages",
   "selectFilePages": "Select this file's pages",
-  "moveFileUp": "Move file up",
-  "moveFileDown": "Move file down",
-  "removeFile": "Remove from list",
   "select": "Select",
   "selectByNumber": "Select by page number…",
   "selectByNumberTitle": "Select pages",
@@ -152,5 +138,33 @@
   "nextPage": "Next page",
   "zoomIn": "Larger thumbnails",
   "zoomOut": "Smaller thumbnails",
-  "selectionHint": "Tap a page to select it. Shift-click selects a range. Double-click or long-press to preview."
+  "selectionHint": "Tap a page to select it. Shift-click selects a range. Double-click or long-press to preview. Long files fold into a single card.",
+  "previewZoomIn": "Zoom in",
+  "previewZoomOut": "Zoom out",
+  "previewFit": "Fit to window",
+  "sourcePage": "p. {page} · {file}",
+  "@sourcePage": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "stackPages": "{count} pages · {from}–{to}",
+  "@stackPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  }
 }

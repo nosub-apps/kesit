@@ -82,7 +82,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "ANDROID_KEYSTORE_BASE64 secret'i tanimli degil. Kurulum: README, 'Surum yayimlama'."; exit 1
+            echo "ANDROID_KEYSTORE_BASE64 secret'i tanimli degil. Kurulum: docs/SURUM.md"; exit 1
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
           {

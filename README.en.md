@@ -103,9 +103,7 @@ flutter run
 
 To build a package: `flutter build linux` (or `windows`, `macos`, `apk`).
 
-### Publishing a release
-
-Start a release from **Actions → Surum → Run workflow** and enter the version number. The result is a draft release. Signing the APK needs four secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. If the signing key is lost, no update can ever be published for the app, so keep a backup somewhere safe.
+Release steps for maintainers are in [docs/SURUM.md](docs/SURUM.md).
 
 ## Contributing
 

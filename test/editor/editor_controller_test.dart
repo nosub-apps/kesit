@@ -218,26 +218,6 @@ void main() {
       c.toggleRunSelection(c.runs[1]);
       expect(c.selected, isEmpty);
     });
-
-    test('grup one ve arkaya tasinir, kenarda tasinmaz', () async {
-      final c = await editorWith([2, 1, 1]);
-      c.moveRun(c.runs[2], -1);
-      expect(labels(c), ['0.0', '0.1', '2.0', '1.0']);
-      c.moveRun(c.runs[0], 1);
-      expect(labels(c), ['2.0', '0.0', '0.1', '1.0']);
-      c.moveRun(c.runs[0], -1);
-      expect(labels(c), ['2.0', '0.0', '0.1', '1.0']);
-      c.moveRun(c.runs.last, 1);
-      expect(labels(c), ['2.0', '0.0', '0.1', '1.0']);
-    });
-
-    test('grup kaldirilir', () async {
-      final c = await editorWith([2, 1]);
-      c.toggleSelection(0);
-      c.removeRun(c.runs[0]);
-      expect(labels(c), ['1.0']);
-      expect(c.hasSelection, isFalse);
-    });
   });
 
   group('aralik secimi', () {
