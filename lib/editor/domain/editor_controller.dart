@@ -198,29 +198,6 @@ class EditorController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Bir dosya grubunu komşu grubun önüne (-1) ya da arkasına (+1) taşır.
-  void moveRun(PageRun run, int direction) {
-    final all = runs;
-    final index = all.indexOf(run);
-    final neighbor = index + direction;
-    if (index < 0 || neighbor < 0 || neighbor >= all.length) return;
-    final first = direction == -1 ? all[neighbor] : run;
-    final second = direction == -1 ? run : all[neighbor];
-    final swapped = [
-      ..._pages.sublist(second.start, second.end),
-      ..._pages.sublist(first.start, first.end),
-    ];
-    _pages.replaceRange(first.start, second.end, swapped);
-    _selected.clear();
-    notifyListeners();
-  }
-
-  void removeRun(PageRun run) {
-    _pages.removeRange(run.start, run.end);
-    _selected.clear();
-    notifyListeners();
-  }
-
   /// Bütün sayfalardan (birleştirme) ya da yalnızca seçililerden (bölme) yeni PDF üretir.
   Future<(Uint8List?, EditorError?)> buildPdf({
     required bool onlySelected,

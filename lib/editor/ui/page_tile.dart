@@ -1,42 +1,56 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../theme/app_theme.dart';
 import '../domain/page_ref.dart';
 
+/// Tek sayfa kartı: küçük resim, çıktıdaki sırası ve hangi dosyanın kaçıncı sayfası olduğu.
 class PageTile extends StatelessWidget {
   const PageTile({
     super.key,
     required this.document,
     required this.page,
     required this.label,
+    required this.sourceLabel,
     required this.previewTooltip,
     required this.selected,
     required this.onTap,
     required this.onPreview,
+    this.onCollapse,
+    this.collapseTooltip,
   });
 
   final PdfDocument? document;
   final PageRef page;
   final String label;
+  final String sourceLabel;
   final String previewTooltip;
   final bool selected;
   final VoidCallback onTap;
   final VoidCallback onPreview;
 
+  /// Uzun bir dosyanın ilk sayfasında dosyayı tekrar katlamak için.
+  final VoidCallback? onCollapse;
+  final String? collapseTooltip;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final sourceColor = Theme.of(context)
+        .extension<SourceColors>()!
+        .of(page.sourceId);
+    final text = Theme.of(context).textTheme;
     return Semantics(
       selected: selected,
       button: true,
-      label: label,
+      label: '$label, $sourceLabel',
       child: InkWell(
         onTap: onTap,
         onDoubleTap: onPreview,
         onLongPress: onPreview,
         borderRadius: BorderRadius.circular(8),
         child: Container(
-          padding: const EdgeInsets.all(6),
+          padding: const EdgeInsets.fromLTRB(6, 6, 6, 2),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
@@ -53,9 +67,10 @@ class PageTile extends StatelessWidget {
                 child: PageImage(
                   document: document,
                   page: page,
-                  maximumDpi: 96,
+                  maximumDpi: 144,
                 ),
               ),
+              const SizedBox(height: 4),
               Row(
                 children: [
                   Expanded(
@@ -63,10 +78,16 @@ class PageTile extends StatelessWidget {
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.labelMedium,
+                      style: text.labelLarge,
                     ),
                   ),
+                  if (onCollapse != null)
+                    IconButton(
+                      icon: const Icon(Icons.unfold_less, size: 18),
+                      visualDensity: VisualDensity.compact,
+                      tooltip: collapseTooltip,
+                      onPressed: onCollapse,
+                    ),
                   IconButton(
                     icon: const Icon(Icons.zoom_in, size: 18),
                     visualDensity: VisualDensity.compact,
@@ -75,6 +96,28 @@ class PageTile extends StatelessWidget {
                   ),
                 ],
               ),
+              Row(
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: sourceColor,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      sourceLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
             ],
           ),
         ),

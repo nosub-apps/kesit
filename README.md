@@ -103,9 +103,7 @@ flutter run
 
 Paket üretmek için: `flutter build linux` (ya da `windows`, `macos`, `apk`).
 
-### Sürüm yayımlama
-
-Sürümler **Actions → Surum → Run workflow** ile başlatılır; sürüm numarası girilir, sonuç taslak Release olur. APK imzası için şu dört secret gerekir: `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. İmzalama anahtarı kaybolursa uygulamanın güncellemesi yayımlanamaz; yedeğini güvenli bir yerde sakla.
+Sürüm yayımlama adımları proje yöneticileri için [docs/SURUM.md](docs/SURUM.md) dosyasında.
 
 ## Katkı
 

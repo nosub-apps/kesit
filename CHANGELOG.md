@@ -8,7 +8,10 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürüm numaral
 
 - PDF birleştirme, bölme, sayfa sıralama, döndürme ve silme / Combine, split, reorder, rotate and delete PDF pages
 - Türkçe ve İngilizce, Açık/Koyu/Sistem tema / Turkish and English, Light/Dark/System theme
-- Dosya başlıkları, sayfa numarasıyla seçim, konuma taşıma, büyük önizleme / File headings, select by page number, move to position, large preview
+- Her sayfada kaynak dosya ve sayfa numarası, uzun dosyalar tek karta katlanır / Each page shows its source file and page; long files fold into one card
+- Sayfa numarasıyla seçim, konuma taşıma / Select by page number, move to position
+- Keskin kalan yakınlaştırmalı önizleme / Preview that stays sharp when zoomed
+- Uygulama ikonu / App icon
 
 ### Değişti / Changed
 

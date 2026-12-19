@@ -33,13 +33,9 @@
   "saveAllLong": "Hepsini tek PDF'te birleştir",
   "saveSelectedLong": "{count, plural, =1{1 sayfayı yeni PDF olarak kaydet} other{{count} sayfayı yeni PDF olarak kaydet}}",
   "summary": "{files} dosya · {pages} sayfa",
-  "runPages": "Sayfa {from}–{to}",
   "expand": "Sayfaları göster",
   "collapse": "Sayfaları gizle",
   "selectFilePages": "Bu dosyanın sayfalarını seç",
-  "moveFileUp": "Dosyayı yukarı taşı",
-  "moveFileDown": "Dosyayı aşağı taşı",
-  "removeFile": "Listeden çıkar",
   "select": "Seç",
   "selectByNumber": "Sayfa numarasıyla seç…",
   "selectByNumberTitle": "Sayfa seç",
@@ -59,5 +55,10 @@
   "nextPage": "Sonraki sayfa",
   "zoomIn": "Küçük resimleri büyüt",
   "zoomOut": "Küçük resimleri küçült",
-  "selectionHint": "Seçmek için sayfaya dokun. Shift ile tıklarsan aradaki sayfalar da seçilir. Önizlemek için çift tıkla ya da basılı tut."
+  "selectionHint": "Seçmek için sayfaya dokun. Shift ile tıklarsan aradaki sayfalar da seçilir. Önizlemek için çift tıkla ya da basılı tut. Uzun dosyalar tek karta katlanır.",
+  "previewZoomIn": "Yakınlaştır",
+  "previewZoomOut": "Uzaklaştır",
+  "previewFit": "Pencereye sığdır",
+  "sourcePage": "s. {page} · {file}",
+  "stackPages": "{count} sayfa · {from}–{to}"
 }

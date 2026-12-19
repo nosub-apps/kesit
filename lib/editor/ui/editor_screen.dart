@@ -13,7 +13,7 @@ import 'error_messages.dart';
 import 'number_dialogs.dart';
 import 'page_tile.dart';
 import 'preview_screen.dart';
-import 'run_header.dart';
+import 'stack_tile.dart';
 
 class EditorScreen extends StatefulWidget {
   const EditorScreen({
@@ -244,12 +244,26 @@ class _EditorScreenState extends State<EditorScreen> {
     );
   }
 
+  /// Izgaradaki öğeler: tek sayfa ya da katlanmış uzun dosya. Hepsi tek ızgarada akar,
+  /// böylece araya sayfa eklemek ekranı parçalamaz.
+  List<_GridItem> _items() => [
+    for (final run in _editor.runs)
+      if (run.length >= _autoCollapsePages && _collapsed.contains(run.sourceId))
+        _StackItem(run)
+      else
+        for (var i = run.start; i < run.end; i++)
+          _PageItem(
+            i,
+            collapsible: run.length >= _autoCollapsePages && i == run.start,
+          ),
+  ];
+
   Widget _pages(AppLocalizations t) {
-    final runs = _editor.runs;
+    final items = _items();
     return CustomScrollView(
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           sliver: SliverToBoxAdapter(
             child: Text(
               t.selectionHint,
@@ -257,64 +271,79 @@ class _EditorScreenState extends State<EditorScreen> {
             ),
           ),
         ),
-        for (var r = 0; r < runs.length; r++) ..._runSlivers(t, runs, r),
-        const SliverToBoxAdapter(child: SizedBox(height: 24)),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+          sliver: SliverGrid.builder(
+            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: _tileWidth,
+              childAspectRatio: 0.62,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+            ),
+            itemCount: items.length,
+            itemBuilder: (context, k) => switch (items[k]) {
+              _PageItem(:final index, :final collapsible) => _pageTile(
+                t,
+                index,
+                collapsible,
+              ),
+              _StackItem(:final run) => _stackTile(t, run),
+            },
+          ),
+        ),
       ],
     );
   }
 
-  List<Widget> _runSlivers(AppLocalizations t, List<PageRun> runs, int r) {
-    final run = runs[r];
-    final expanded = !_collapsed.contains(run.sourceId);
-    return [
-      SliverPadding(
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-        sliver: SliverToBoxAdapter(
-          child: RunHeader(
-            run: run,
-            name: _editor.sourceName(run.sourceId) ?? '',
-            expanded: expanded,
-            allSelected: [for (var i = run.start; i < run.end; i++) i]
-                .every(_editor.selected.contains),
-            isFirst: r == 0,
-            isLast: r == runs.length - 1,
-            enabled: !_editor.busy,
-            onToggleExpanded: () => _toggleCollapsed(run.sourceId),
-            onToggleSelection: () => _editor.toggleRunSelection(run),
-            onMove: (direction) => _editor.moveRun(run, direction),
-            onRemove: () => _editor.removeRun(run),
-          ),
-        ),
+  Widget _pageTile(AppLocalizations t, int i, bool collapsible) {
+    final page = _editor.pages[i];
+    return PageTile(
+      key: ValueKey(Object.hash(page, i)),
+      document: widget.engine.document(page.sourceId),
+      page: page,
+      label: t.pageLabel(i + 1),
+      sourceLabel: t.sourcePage(
+        _editor.sourceName(page.sourceId) ?? '',
+        page.pageIndex + 1,
       ),
-      if (expanded)
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          sliver: SliverGrid.builder(
-            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: _tileWidth,
-              childAspectRatio: 0.7,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-            ),
-            itemCount: run.length,
-            itemBuilder: (context, k) {
-              final i = run.start + k;
-              final page = _editor.pages[i];
-              return PageTile(
-                key: ValueKey(Object.hash(page, i)),
-                document: widget.engine.document(page.sourceId),
-                page: page,
-                label: t.pageLabel(i + 1),
-                previewTooltip: t.preview,
-                selected: _editor.selected.contains(i),
-                onTap: () => _tapPage(i),
-                onPreview: () => _preview(i),
-              );
-            },
-          ),
-        ),
-    ];
+      previewTooltip: t.preview,
+      selected: _editor.selected.contains(i),
+      onTap: () => _tapPage(i),
+      onPreview: () => _preview(i),
+      onCollapse: collapsible ? () => _toggleCollapsed(page.sourceId) : null,
+      collapseTooltip: t.collapse,
+    );
   }
+
+  Widget _stackTile(AppLocalizations t, PageRun run) => StackTile(
+    key: ValueKey(('stack', run)),
+    document: widget.engine.document(run.sourceId),
+    run: run,
+    firstPage: _editor.pages[run.start],
+    name: _editor.sourceName(run.sourceId) ?? '',
+    rangeLabel: t.stackPages(run.length, run.start + 1, run.end),
+    expandLabel: t.expand,
+    selectLabel: t.selectFilePages,
+    allSelected: [for (var i = run.start; i < run.end; i++) i]
+        .every(_editor.selected.contains),
+    onExpand: () => _toggleCollapsed(run.sourceId),
+    onToggleSelection: () => _editor.toggleRunSelection(run),
+  );
+}
+
+sealed class _GridItem {
+  const _GridItem();
+}
+
+class _PageItem extends _GridItem {
+  const _PageItem(this.index, {required this.collapsible});
+  final int index;
+  final bool collapsible;
+}
+
+class _StackItem extends _GridItem {
+  const _StackItem(this.run);
+  final PageRun run;
 }
 
 class _EmptyState extends StatelessWidget {
