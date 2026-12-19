@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "NoSub Apps" "\0"
-            VALUE "FileDescription", "kesit" "\0"
+            VALUE "FileDescription", "Kesit" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "kesit" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 NoSub Apps. GPLv3." "\0"
             VALUE "OriginalFilename", "kesit.exe" "\0"
-            VALUE "ProductName", "kesit" "\0"
+            VALUE "ProductName", "Kesit" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

@@ -14,35 +14,41 @@ Get the latest version from the [Releases](https://github.com/nosub-apps/kesit/r
 
 | Your device | File to download |
 |---|---|
-| Windows | `kesit-VERSION-windows-x64.zip` |
-| macOS | `kesit-VERSION-macos.zip` |
-| Linux | `kesit-VERSION-linux-x64.tar.gz` |
+| Windows | `kesit-VERSION-windows-x64-setup.exe` |
+| macOS | `kesit-VERSION-macos.dmg` |
+| Linux | `kesit-VERSION-linux-x86_64.AppImage` |
 | Android | `kesit-VERSION-android.apk` |
+
+Prefer not to install anything? There's also a `windows-x64.zip` for Windows and a `linux-x64.tar.gz` for Linux: extract it and run `kesit` inside.
 
 ## Installation
 
 ### Windows
 
-1. Download the zip file, right-click it and choose **Extract All**.
-2. Double-click `kesit.exe` in the extracted folder.
-3. If you see "Windows protected your PC", click **More info**, then **Run anyway**.
+1. Download the `setup.exe` file and double-click it.
+2. If you see "Windows protected your PC", click **More info**, then **Run anyway**.
+3. Kesit installs for your account only, so no administrator password is needed. Click through with **Next** and finish with **Finish**. You'll find Kesit in the Start menu.
+
+To remove it, open **Settings → Apps → Installed apps**, find Kesit and click **Uninstall**.
 
 ### macOS
 
-1. Download the zip file and double-click it to get `Kesit.app`.
-2. Drag `Kesit.app` into your **Applications** folder.
+1. Download the `dmg` file and double-click it. A window opens showing Kesit next to your Applications folder.
+2. Drag Kesit onto the Applications folder.
 3. If macOS says the app can't be opened, go to **System Settings → Privacy & Security** and click **Open Anyway** next to Kesit at the bottom.
 
 ### Linux
 
-1. Download the `tar.gz` file, right-click it in your file manager and choose **Extract Here**.
-2. Double-click `kesit` in the extracted folder.
+1. Download the `AppImage` file.
+2. Right-click it in your file manager, open **Properties → Permissions** and tick **Allow executing file as program**.
+3. Double-click it. There's nothing to install; you can keep the file in any folder you like.
 
 ### Android
 
 1. Download the `apk` file on your phone and tap it.
 2. If you're asked to allow installs from unknown sources, allow it for the app you opened the file with (your browser, for example).
 3. Tap **Install**.
+4. If Play Protect says the app was blocked, open the details and tap **Install anyway**. It shows this for every app from a developer who isn't registered with Google.
 
 ### Why do I see a warning?
 
@@ -77,6 +83,7 @@ Saving always creates a new file. Your original files are left untouched.
 |---|---|
 | "Password-protected" error | Kesit doesn't open encrypted PDFs. Remove the password in the app that created the file, then add it again. |
 | "Couldn't be opened" error | The file may be damaged. Check whether another PDF viewer can open it. |
+| The AppImage won't start on Linux | Some distributions need an extra package for AppImages. Download the `tar.gz` file instead and extract it. |
 | "Larger than 300 MB" error | Files this big can run phones out of memory, so Kesit turns them down. |
 
 Not listed? [Open an issue](https://github.com/nosub-apps/kesit/issues/new/choose).
@@ -89,6 +96,7 @@ Not listed? [Open an issue](https://github.com/nosub-apps/kesit/issues/new/choos
 | shared_preferences | Keeps your language and theme choice on your device only |
 | pdfrx (PDFium) | Opens, combines and rotates PDFs on the device |
 | file_picker | Uses the system's open and save dialogs |
+| Inno Setup, appimagetool | Build the Windows installer and the Linux AppImage |
 
 ## Building from source
 
@@ -101,7 +109,7 @@ flutter test
 flutter run
 ```
 
-To build a package: `flutter build linux` (or `windows`, `macos`, `apk`).
+To build a package, run `flutter build linux` (or `windows`, `macos`, `apk`), then `packaging/package.sh linux 1.2.3`. The installers land in `dist/`. Windows needs [Inno Setup 6](https://jrsoftware.org/isinfo.php); Linux needs `desktop-file-utils`.
 
 Release steps for maintainers are in [docs/SURUM.md](docs/SURUM.md).
 

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Kesit
+Comment=Combine, split and reorder PDF pages on your device
+Comment[tr]=PDF sayfalarını cihazında birleştir, böl ve sırala
+Exec=kesit %F
+Icon=kesit
+Categories=Office;Utility;
+MimeType=application/pdf;
+Terminal=false
