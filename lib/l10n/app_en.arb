@@ -138,7 +138,7 @@
   "nextPage": "Next page",
   "zoomIn": "Larger thumbnails",
   "zoomOut": "Smaller thumbnails",
-  "selectionHint": "Tap a page to select it. Shift-click selects a range. Double-click or long-press to preview. Long files fold into a single card.",
+  "selectionHint": "Click a page to select it; shift-click selects a range. Drag pages to move them (on a touchscreen, press and hold first). Double-click or use the magnifier to preview. Long files fold into a single card.",
   "previewZoomIn": "Zoom in",
   "previewZoomOut": "Zoom out",
   "previewFit": "Fit to window",
@@ -163,6 +163,14 @@
         "type": "int"
       },
       "to": {
+        "type": "int"
+      }
+    }
+  },
+  "dragCount": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@dragCount": {
+    "placeholders": {
+      "count": {
         "type": "int"
       }
     }

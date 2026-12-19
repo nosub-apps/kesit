@@ -102,6 +102,14 @@ class EditorController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Sürüklemeye seçili olmayan bir sayfadan başlanınca yalnızca o sayfa taşınır.
+  void selectOnly(int index) {
+    _selected
+      ..clear()
+      ..add(index);
+    notifyListeners();
+  }
+
   /// Shift ile tıklama: iki sayfa arasındaki her şeyi seçime ekler.
   void selectRange(int from, int to) {
     final (a, b) = from <= to ? (from, to) : (to, from);

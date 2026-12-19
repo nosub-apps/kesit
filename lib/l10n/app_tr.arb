@@ -55,10 +55,11 @@
   "nextPage": "Sonraki sayfa",
   "zoomIn": "Küçük resimleri büyüt",
   "zoomOut": "Küçük resimleri küçült",
-  "selectionHint": "Seçmek için sayfaya dokun. Shift ile tıklarsan aradaki sayfalar da seçilir. Önizlemek için çift tıkla ya da basılı tut. Uzun dosyalar tek karta katlanır.",
+  "selectionHint": "Seçmek için sayfaya tıkla; Shift ile tıklarsan aradaki sayfalar da seçilir. Taşımak için sayfaları sürükle (dokunmatik ekranda önce basılı tut). Önizlemek için çift tıkla ya da büyüteci kullan. Uzun dosyalar tek karta katlanır.",
   "previewZoomIn": "Yakınlaştır",
   "previewZoomOut": "Uzaklaştır",
   "previewFit": "Pencereye sığdır",
   "sourcePage": "s. {page} · {file}",
-  "stackPages": "{count} sayfa · {from}–{to}"
+  "stackPages": "{count} sayfa · {from}–{to}",
+  "dragCount": "{count, plural, =1{1 sayfa} other{{count} sayfa}}"
 }
