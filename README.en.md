@@ -71,11 +71,22 @@ The long code it prints should match the one in the list.
 
 Saving always creates a new file. Your original files are left untouched.
 
+### Updating
+
+With **Check for new versions** on, a bar appears at the top when a new version is out.
+
+- Android, and Windows installed with the setup program: tap **Update** and the new version downloads and installs. The first time, Android asks you to let Kesit install apps.
+- macOS, Linux, and Windows run from the zip: tap **Download** to open the download page, then replace the old file with the new one.
+
 ## Privacy
 
 - Data collected: none.
-- Internet: not used. The Android version doesn't even ask for internet access.
+- Your PDFs: never sent anywhere; everything happens on your device.
 - Where your settings live: only on your device.
+- Internet: only if **Check for new versions** is on. Kesit asks you on first launch and it's off unless you say yes; change it under Settings → Updates.
+  - When Kesit starts, it asks `api.github.com` which version is the latest. GitHub sees your IP address, the time, and a user agent that just says `Kesit`. No account, device or file details are sent.
+  - If you tap **Update**, the new package and `SHA256SUMS.txt` are downloaded from GitHub. The package isn't installed unless it matches that list.
+  - That's why the Android version asks for internet and "install apps" permissions. With checking turned off, neither is used.
 
 ## Troubleshooting
 

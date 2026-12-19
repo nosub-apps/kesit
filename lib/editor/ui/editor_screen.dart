@@ -4,6 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../../update/domain/update_controller.dart';
+import '../../update/ui/update_banner.dart';
+import '../../update/ui/update_prompt.dart';
 import '../../settings/domain/settings_controller.dart';
 import '../../settings/ui/settings_screen.dart';
 import '../data/file_gateway.dart';
@@ -22,11 +25,13 @@ class EditorScreen extends StatefulWidget {
   const EditorScreen({
     super.key,
     required this.settings,
+    required this.updates,
     required this.engine,
     required this.files,
   });
 
   final SettingsController settings;
+  final UpdateController updates;
   final PdfrxEngine engine;
   final FileGateway files;
 
@@ -53,6 +58,16 @@ class _EditorScreenState extends State<EditorScreen> {
   /// Çift tıklama için ayrı bir dinleyici kullanılmaz: o, her tek tıklamayı ikinci tıklama
   /// gelir mi diye bekletiyordu. Tıklama hemen işlenir, kısa sürede ikincisi gelirse önizleme açılır.
   static const _doubleTapWindow = Duration(milliseconds: 350);
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.updates.canCheck && widget.updates.enabled == null) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => askUpdatePreference(context, widget.updates),
+      );
+    }
+  }
 
   @override
   void dispose() {
@@ -227,7 +242,8 @@ class _EditorScreenState extends State<EditorScreen> {
 
   void _openSettings() => Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => SettingsScreen(controller: widget.settings),
+      builder: (_) =>
+          SettingsScreen(controller: widget.settings, updates: widget.updates),
     ),
   );
 
@@ -337,13 +353,20 @@ class _EditorScreenState extends State<EditorScreen> {
                   onSave: _save,
                 )
               : null,
-          body: Stack(
+          body: Column(
             children: [
-              if (_editor.hasPages)
-                _pages(t)
-              else
-                _EmptyState(t: t, onAdd: _editor.busy ? null : _addFiles),
-              if (_editor.busy) const LinearProgressIndicator(),
+              UpdateBanner(controller: widget.updates),
+              Expanded(
+                child: Stack(
+                  children: [
+                    if (_editor.hasPages)
+                      _pages(t)
+                    else
+                      _EmptyState(t: t, onAdd: _editor.busy ? null : _addFiles),
+                    if (_editor.busy) const LinearProgressIndicator(),
+                  ],
+                ),
+              ),
             ],
           ),
         );

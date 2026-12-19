@@ -2,12 +2,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../domain/app_settings.dart';
+import '../../update/domain/update_controller.dart';
+import '../../update/ui/update_settings_section.dart';
 import '../domain/settings_controller.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.controller});
+  const SettingsScreen({
+    super.key,
+    required this.controller,
+    required this.updates,
+  });
 
   final SettingsController controller;
+  final UpdateController updates;
 
   static const _languageNames = {
     // Dil adları her zaman kendi dilinde yazılır ki kullanıcı kendi dilini bulabilsin.
@@ -56,6 +63,8 @@ class SettingsScreen extends StatelessWidget {
                 ],
               ),
             ),
+            _SectionTitle(t.updatesSection),
+            UpdateSettingsSection(controller: updates),
           ],
         ),
       ),

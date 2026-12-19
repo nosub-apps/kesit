@@ -59,7 +59,7 @@ jobs:
         shell: bash
     env:
       VERSION: ${{ inputs.version }}
-      BUILD_ARGS: --release --build-name=${{ inputs.version }} --build-number=${{ needs.hazirlik.outputs.build_number }}
+      BUILD_ARGS: --release --build-name=${{ inputs.version }} --build-number=${{ needs.hazirlik.outputs.build_number }} --dart-define=APP_VERSION=${{ inputs.version }}
     steps:
       - uses: actions/checkout@v5
       - if: matrix.target == 'apk'

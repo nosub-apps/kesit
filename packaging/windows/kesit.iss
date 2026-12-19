@@ -52,3 +52,5 @@ Name: "{autodesktop}\Kesit"; Filename: "{app}\kesit.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\kesit.exe"; Description: "{cm:LaunchProgram,Kesit}"; Flags: nowait postinstall skipifsilent
+; Uygulama ici guncelleme kurulumu sessiz calistirir; bitince Kesit yeniden acilir.
+Filename: "{app}\kesit.exe"; Flags: nowait; Check: WizardSilent
