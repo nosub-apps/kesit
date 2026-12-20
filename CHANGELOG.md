@@ -4,6 +4,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürüm numaral
 
 ## [Yayımlanmadı / Unreleased]
 
+## [1.2.0] - 2026-12-20
+
 ### Eklendi / Added
 
 - Eklenen dosyaların listesi; ada tıklayınca dosyanın sayfaları tek karta toplanır / A list of added files; click a name to fold that file's pages into one card
