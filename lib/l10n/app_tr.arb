@@ -34,7 +34,7 @@
   "saveSelectedLong": "{count, plural, =1{1 sayfayı yeni PDF olarak kaydet} other{{count} sayfayı yeni PDF olarak kaydet}}",
   "summary": "{files} dosya · {pages} sayfa",
   "expand": "Sayfaları göster",
-  "collapse": "Sayfaları gizle",
+  "collapse": "Sayfaları tek karta topla",
   "selectFilePages": "Bu dosyanın sayfalarını seç",
   "select": "Seç",
   "selectByNumber": "Sayfa numarasıyla seç…",
@@ -61,8 +61,8 @@
   "sourcePage": "s. {page} · {file}",
   "stackPages": "{count} sayfa · {from}–{to}",
   "dragCount": "{count, plural, =1{1 sayfa} other{{count} sayfa}}",
-  "selectionHintDesktop": "Seçmek için sayfaya tıkla; Shift ile tıklarsan aradaki sayfalar da seçilir. Taşımak için sayfaları sürükle. Önizlemek için çift tıkla ya da büyüteci kullan. Uzun dosyalar tek karta katlanır.",
-  "selectionHintTouch": "Seçmek için sayfaya dokun. Taşımak için basılı tutup sürükle. Önizlemek için iki kez dokun ya da büyüteci kullan. Uzun dosyalar tek karta katlanır.",
+  "selectionHintDesktop": "Seçmek için sayfaya tıkla; Shift ile tıklarsan aradaki sayfalar da seçilir. Taşımak için sayfaları sürükle. Önizlemek için çift tıkla ya da büyüteci kullan. Bir dosyanın sayfalarını tek karta toplamak için yukarıda adına tıkla.",
+  "selectionHintTouch": "Seçmek için sayfaya dokun. Taşımak için basılı tutup sürükle. Önizlemek için iki kez dokun ya da büyüteci kullan. Bir dosyanın sayfalarını tek karta toplamak için yukarıda adına dokun.",
   "moreActions": "Diğer",
   "updatesSection": "Güncellemeler",
   "checkUpdatesTitle": "Yeni sürümleri denetle",
@@ -87,5 +87,9 @@
   "updatePromptBody": "Açarsan Kesit her açılışta GitHub'a en son sürümü sorar, yenisi çıkınca haber verir. GitHub bu sırada yalnızca IP adresini görür; dosyaların hakkında hiçbir şey gönderilmez. Bu seçimi Ayarlar'dan değiştirebilirsin.",
   "updatePromptNo": "Denetleme",
   "updatePromptYes": "Denetle",
-  "updatePageFailed": "Tarayıcı açılamadı. Yeni sürümü github.com/nosub-apps/kesit/releases adresinden indirebilirsin."
+  "updatePageFailed": "Tarayıcı açılamadı. Yeni sürümü github.com/nosub-apps/kesit/releases adresinden indirebilirsin.",
+  "sourceChip": "{name} · {count} sayfa",
+  "sourceInsideAll": "{host} içinde",
+  "sourceInsidePart": "{count} sayfası {host} içinde",
+  "stackForeign": "{count} sayfa başka dosyadan"
 }

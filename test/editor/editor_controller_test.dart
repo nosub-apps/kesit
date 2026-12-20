@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kesit/editor/domain/editor_controller.dart';
 import 'package:kesit/editor/domain/page_ref.dart';
-import 'package:kesit/editor/domain/page_run.dart';
+import 'package:kesit/editor/domain/source_layout.dart';
 import 'package:kesit/editor/domain/pdf_engine.dart';
 import 'package:kesit/editor/domain/picked_file.dart';
 
@@ -190,33 +190,89 @@ void main() {
     });
   });
 
-  group('dosya gruplari', () {
-    test('ardisik ayni kaynakli sayfalar tek grup olur', () async {
-      final c = await editorWith([3, 2]);
-      expect(c.runs, const [
-        PageRun(sourceId: 0, start: 0, length: 3),
-        PageRun(sourceId: 1, start: 3, length: 2),
-      ]);
+  group('dosya toplama', () {
+    test('tek dosyada uzun dosya kendiliginden toplanmaz', () async {
+      final c = await editorWith([50]);
+      expect(c.isCollapsed(0), isFalse);
     });
 
-    test('sayfa tasininca grup bolunur', () async {
+    test('birden fazla dosyada uzun olanlar toplanir', () async {
+      final c = await editorWith([50, 5]);
+      expect(c.isCollapsed(0), isTrue);
+      expect(c.isCollapsed(1), isFalse);
+      expect(c.layout.items(c.pages.length).first, isA<PageGroup>());
+    });
+
+    test('kullanicinin actigi dosya yeni eklemede yeniden toplanmaz', () async {
+      final engine = FakePdfEngine(pageCounts: {0: 50, 1: 5, 2: 5});
+      final c = EditorController(engine);
+      await c.addFiles([file('a', 0), file('b', 1)]);
+      c.toggleSource(0);
+      await c.addFiles([file('c', 2)]);
+      expect(c.isCollapsed(0), isFalse);
+    });
+
+    test('dugme toplar ve acar', () async {
+      final c = await editorWith([3, 2]);
+      c.toggleSource(1);
+      expect(c.layout.groups.single.sourceId, 1);
+      c.toggleSource(1);
+      expect(c.layout.groups, isEmpty);
+    });
+
+    test('tamami baska kartta olan dosyanin dugmesi o karti acar', () async {
       final c = await editorWith([3, 1]);
       c
         ..toggleSelection(3)
-        ..moveSelectedTo(2);
-      expect(c.runs.map((r) => r.length), [1, 1, 2]);
+        ..moveSelectedTo(2)
+        ..toggleSource(0);
+      expect(c.layout.status(1).allInside, isTrue);
+      c.toggleSource(1);
+      expect(c.isCollapsed(0), isFalse);
+      expect(c.isCollapsed(1), isFalse);
     });
 
-    test('bos calisma alaninda grup yok', () {
-      expect(EditorController(FakePdfEngine()).runs, isEmpty);
-    });
-
-    test('grup secimi acilip kapanir', () async {
+    test('kart secimi acilip kapanir', () async {
       final c = await editorWith([2, 2]);
-      c.toggleRunSelection(c.runs[1]);
+      c.toggleSource(1);
+      final g = c.layout.groups.single;
+      c.toggleGroupSelection(g);
       expect(c.selected, {2, 3});
-      c.toggleRunSelection(c.runs[1]);
+      c.toggleGroupSelection(g);
       expect(c.selected, isEmpty);
+    });
+
+    test('karttan surukleme yalnizca karti secer', () async {
+      final c = await editorWith([2, 2]);
+      c
+        ..toggleSelection(0)
+        ..toggleSource(1)
+        ..selectGroupOnly(c.layout.groups.single);
+      expect(c.selected, {2, 3});
+    });
+
+    test('kart tasininca icindeki yabanci sayfa da tasinir', () async {
+      // A: 3 sayfa, B: 2 sayfa. B'nin ilk sayfasi A'nin arasina konur, A toplanip sona tasinir.
+      final c = await editorWith([3, 2]);
+      c
+        ..toggleSelection(3)
+        ..moveSelectedTo(2)
+        ..clearSelection()
+        ..toggleSource(0);
+      expect(labels(c), ['0.0', '1.0', '0.1', '0.2', '1.1']);
+      final a = c.layout.groups.single;
+      expect(a.foreignCount, 1);
+      c
+        ..selectGroupOnly(a)
+        ..moveSelectedTo(6);
+      expect(labels(c), ['1.1', '0.0', '1.0', '0.1', '0.2']);
+    });
+
+    test('temizleyince toplama durumu sifirlanir', () async {
+      final c = await editorWith([50, 5]);
+      await c.clear();
+      expect(c.isCollapsed(0), isFalse);
+      expect(c.layout.sources, isEmpty);
     });
   });
 

@@ -12,13 +12,14 @@ import '../../settings/ui/settings_screen.dart';
 import '../data/file_gateway.dart';
 import '../data/pdfrx_engine.dart';
 import '../domain/editor_controller.dart';
-import '../domain/page_run.dart';
+import '../domain/source_layout.dart';
 import 'editor_toolbar.dart';
 import 'error_messages.dart';
 import 'number_dialogs.dart';
 import 'page_drag.dart';
 import 'page_tile.dart';
 import 'preview_screen.dart';
+import 'source_bar.dart';
 import 'stack_tile.dart';
 
 class EditorScreen extends StatefulWidget {
@@ -40,20 +41,17 @@ class EditorScreen extends StatefulWidget {
 }
 
 class _EditorScreenState extends State<EditorScreen> {
-  /// Birden fazla dosya varken bundan uzun dosyalar kapalı gelir ki diğer dosyalar kaybolmasın.
-  static const _autoCollapsePages = 40;
   static const _minTileWidth = 110.0;
   static const _maxTileWidth = 420.0;
 
   late final EditorController _editor = EditorController(widget.engine);
-  final Set<int> _collapsed = {};
-  final Set<int> _userToggled = {};
   double _tileWidth = 160;
   int? _lastTapped;
   DateTime _lastTapTime = DateTime(0);
   final _scroll = ScrollController();
   Timer? _autoScroll;
   double _autoScrollSpeed = 0;
+  bool _clearAfterDrag = false;
 
   /// Çift tıklama için ayrı bir dinleyici kullanılmaz: o, her tek tıklamayı ikinci tıklama
   /// gelir mi diye bekletiyordu. Tıklama hemen işlenir, kısa sürede ikincisi gelirse önizleme açılır.
@@ -90,7 +88,6 @@ class _EditorScreenState extends State<EditorScreen> {
     final picked = await widget.files.pickPdfs(t.pickDialogTitle);
     if (picked.isEmpty) return;
     final failures = await _editor.addFiles(picked);
-    _autoCollapse();
     if (!mounted || failures.isEmpty) return;
     _show(
       failures.entries
@@ -98,24 +95,6 @@ class _EditorScreenState extends State<EditorScreen> {
           .join('\n'),
     );
   }
-
-  void _autoCollapse() {
-    final runs = _editor.runs;
-    if (runs.map((r) => r.sourceId).toSet().length < 2) return;
-    setState(() {
-      for (final run in runs) {
-        if (run.length >= _autoCollapsePages &&
-            !_userToggled.contains(run.sourceId)) {
-          _collapsed.add(run.sourceId);
-        }
-      }
-    });
-  }
-
-  void _toggleCollapsed(int sourceId) => setState(() {
-    _userToggled.add(sourceId);
-    if (!_collapsed.remove(sourceId)) _collapsed.add(sourceId);
-  });
 
   void _tapPage(int index) {
     final now = DateTime.now();
@@ -171,6 +150,11 @@ class _EditorScreenState extends State<EditorScreen> {
   }
 
   void _endDrag() {
+    // Kartı taşımak için seçim kendiliğinden yapıldıysa bırakınca kaldırılır; kullanıcı bir şey seçmemişti.
+    if (_clearAfterDrag) {
+      _clearAfterDrag = false;
+      _editor.clearSelection();
+    }
     _autoScroll?.cancel();
     _autoScroll = null;
     _autoScrollSpeed = 0;
@@ -234,11 +218,7 @@ class _EditorScreenState extends State<EditorScreen> {
   bool get _canZoomIn => _tileWidth < _maxTileWidth;
   bool get _canZoomOut => _tileWidth > _minTileWidth;
 
-  void _startOver() {
-    _collapsed.clear();
-    _userToggled.clear();
-    _editor.clear();
-  }
+  void _startOver() => _editor.clear();
 
   void _openSettings() => Navigator.of(context).push(
     MaterialPageRoute<void>(
@@ -259,7 +239,7 @@ class _EditorScreenState extends State<EditorScreen> {
       listenable: _editor,
       builder: (context, _) {
         final narrow = MediaQuery.sizeOf(context).width < 720;
-        final fileCount = _editor.runs.map((r) => r.sourceId).toSet().length;
+        final fileCount = _editor.layout.sources.length;
         return Scaffold(
           appBar: AppBar(
             title: Column(
@@ -374,22 +354,8 @@ class _EditorScreenState extends State<EditorScreen> {
     );
   }
 
-  /// Izgaradaki öğeler: tek sayfa ya da katlanmış uzun dosya. Hepsi tek ızgarada akar,
-  /// böylece araya sayfa eklemek ekranı parçalamaz.
-  List<_GridItem> _items() => [
-    for (final run in _editor.runs)
-      if (run.length >= _autoCollapsePages && _collapsed.contains(run.sourceId))
-        _StackItem(run)
-      else
-        for (var i = run.start; i < run.end; i++)
-          _PageItem(
-            i,
-            collapsible: run.length >= _autoCollapsePages && i == run.start,
-          ),
-  ];
-
   Widget _pages(AppLocalizations t) {
-    final items = _items();
+    final items = _editor.layout.items(_editor.pages.length);
     return CustomScrollView(
       controller: _scroll,
       slivers: [
@@ -405,6 +371,10 @@ class _EditorScreenState extends State<EditorScreen> {
           ),
         ),
         SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          sliver: SliverToBoxAdapter(child: SourceBar(editor: _editor)),
+        ),
+        SliverPadding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
           sliver: SliverGrid.builder(
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
@@ -415,12 +385,8 @@ class _EditorScreenState extends State<EditorScreen> {
             ),
             itemCount: items.length,
             itemBuilder: (context, k) => switch (items[k]) {
-              _PageItem(:final index, :final collapsible) => _pageTile(
-                t,
-                index,
-                collapsible,
-              ),
-              _StackItem(:final run) => _stackTile(t, run),
+              SinglePage(:final index) => _pageTile(t, index),
+              PageGroup() && final group => _stackTile(t, group),
             },
           ),
         ),
@@ -428,7 +394,7 @@ class _EditorScreenState extends State<EditorScreen> {
     );
   }
 
-  Widget _pageTile(AppLocalizations t, int i, bool collapsible) {
+  Widget _pageTile(AppLocalizations t, int i) {
     final page = _editor.pages[i];
     final count = _editor.selected.contains(i) ? _editor.selected.length : 1;
     return PageDropTarget(
@@ -441,12 +407,12 @@ class _EditorScreenState extends State<EditorScreen> {
         onDragStarted: () => _startDrag(i),
         onDragUpdate: _dragUpdate,
         onDragEnd: _endDrag,
-        child: _plainPageTile(t, i, collapsible),
+        child: _plainPageTile(t, i),
       ),
     );
   }
 
-  Widget _plainPageTile(AppLocalizations t, int i, bool collapsible) {
+  Widget _plainPageTile(AppLocalizations t, int i) {
     final page = _editor.pages[i];
     return PageTile(
       key: ValueKey(Object.hash(page, i)),
@@ -461,52 +427,52 @@ class _EditorScreenState extends State<EditorScreen> {
       selected: _editor.selected.contains(i),
       onTap: () => _tapPage(i),
       onPreview: () => _preview(i),
-      onCollapse: collapsible ? () => _toggleCollapsed(page.sourceId) : null,
-      collapseTooltip: t.collapse,
     );
   }
 
-  Widget _stackTile(AppLocalizations t, PageRun run) => PageDropTarget(
-    key: ValueKey(('drop-stack', run)),
-    index: run.start,
-    onDrop: (_, before) {
-      final selectedInside = [for (var i = run.start; i < run.end; i++) i]
-          .any(_editor.selected.contains);
-      if (selectedInside) return;
-      _editor.moveSelectedTo(before ? run.start + 1 : run.end + 1);
-    },
-    child: _plainStackTile(t, run),
-  );
-
-  Widget _plainStackTile(AppLocalizations t, PageRun run) => StackTile(
-    key: ValueKey(('stack', run)),
-    document: widget.engine.document(run.sourceId),
-    run: run,
-    firstPage: _editor.pages[run.start],
-    name: _editor.sourceName(run.sourceId) ?? '',
-    rangeLabel: t.stackPages(run.length, run.start + 1, run.end),
-    expandLabel: t.expand,
-    selectLabel: t.selectFilePages,
-    allSelected: [for (var i = run.start; i < run.end; i++) i]
-        .every(_editor.selected.contains),
-    onExpand: () => _toggleCollapsed(run.sourceId),
-    onToggleSelection: () => _editor.toggleRunSelection(run),
-  );
-}
-
-sealed class _GridItem {
-  const _GridItem();
-}
-
-class _PageItem extends _GridItem {
-  const _PageItem(this.index, {required this.collapsible});
-  final int index;
-  final bool collapsible;
-}
-
-class _StackItem extends _GridItem {
-  const _StackItem(this.run);
-  final PageRun run;
+  /// Kart sürüklenince içindeki bütün sayfalar taşınır; seçili sayfalar karta bırakılınca kartın
+  /// önüne ya da arkasına geçer, kartın içine girmez.
+  Widget _stackTile(AppLocalizations t, PageGroup group) {
+    final indices = [for (var i = group.start; i < group.end; i++) i];
+    final allSelected = indices.every(_editor.selected.contains);
+    final count = allSelected ? _editor.selected.length : group.length;
+    return PageDropTarget(
+      key: ValueKey(('drop-stack', group.sourceId, group.start)),
+      index: group.start,
+      onDrop: (_, before) {
+        if (indices.any(_editor.selected.contains)) return;
+        _editor.moveSelectedTo(before ? group.start + 1 : group.end + 1);
+      },
+      child: DraggablePage(
+        index: group.start,
+        feedbackLabel: t.dragCount(count),
+        onDragStarted: () {
+          if (allSelected) return;
+          _editor.selectGroupOnly(group);
+          _clearAfterDrag = true;
+        },
+        onDragUpdate: _dragUpdate,
+        onDragEnd: _endDrag,
+        child: StackTile(
+          key: ValueKey(('stack', group)),
+          document: widget.engine.document(group.sourceId),
+          sourceId: group.sourceId,
+          firstPage: _editor.pages[group.start],
+          name: _editor.sourceName(group.sourceId) ?? '',
+          rangeLabel: t.stackPages(group.length, group.start + 1, group.end),
+          foreignLabel: group.foreignCount > 0
+              ? t.stackForeign(group.foreignCount)
+              : null,
+          expandLabel: t.expand,
+          selectLabel: t.selectFilePages,
+          allSelected: allSelected,
+          onExpand: () => _editor.toggleSource(group.sourceId),
+          onTap: () => _editor.toggleGroupSelection(group),
+          onToggleSelection: () => _editor.toggleGroupSelection(group),
+        ),
+      ),
+    );
+  }
 }
 
 class _EmptyState extends StatelessWidget {

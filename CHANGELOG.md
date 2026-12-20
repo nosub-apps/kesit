@@ -4,6 +4,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürüm numaral
 
 ## [Yayımlanmadı / Unreleased]
 
+### Eklendi / Added
+
+- Eklenen dosyaların listesi; ada tıklayınca dosyanın sayfaları tek karta toplanır / A list of added files; click a name to fold that file's pages into one card
+- Kartlar sürüklenip sıralanabilir, arasına konan başka dosya sayfaları kartla birlikte taşınır / Cards can be dragged into order, and pages from other files placed inside travel with them
+- Önizlemede fare tekerleğiyle imlecin olduğu yere yakınlaştırma, sürükleyerek ve ok tuşlarıyla gezinme / Preview zooms with the mouse wheel where the pointer is; drag or use arrow keys to look around
+
 ## [1.1.0] - 2026-12-19
 
 ### Eklendi / Added
