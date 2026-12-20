@@ -93,7 +93,7 @@
     }
   },
   "expand": "Show pages",
-  "collapse": "Hide pages",
+  "collapse": "Fold pages into one card",
   "selectFilePages": "Select this file's pages",
   "select": "Select",
   "selectByNumber": "Select by page number…",
@@ -174,8 +174,8 @@
       }
     }
   },
-  "selectionHintDesktop": "Click a page to select it; shift-click selects a range. Drag pages to move them. Double-click or use the magnifier to preview. Long files fold into a single card.",
-  "selectionHintTouch": "Tap a page to select it. Press and hold, then drag to move pages. Double-tap or use the magnifier to preview. Long files fold into a single card.",
+  "selectionHintDesktop": "Click a page to select it; shift-click selects a range. Drag pages to move them. Double-click or use the magnifier to preview. Click a file's name above to fold its pages into one card.",
+  "selectionHintTouch": "Tap a page to select it. Press and hold, then drag to move pages. Double-tap or use the magnifier to preview. Tap a file's name above to fold its pages into one card.",
   "moreActions": "More",
   "updatesSection": "Updates",
   "checkUpdatesTitle": "Check for new versions",
@@ -221,5 +221,43 @@
   "updatePromptBody": "If you turn this on, Kesit asks GitHub for the latest version each time it starts and tells you when a new one is out. GitHub only sees your IP address; nothing about your files is sent. You can change this in Settings.",
   "updatePromptNo": "Not now",
   "updatePromptYes": "Turn on",
-  "updatePageFailed": "Couldn't open your browser. You can get the new version at github.com/nosub-apps/kesit/releases."
+  "updatePageFailed": "Couldn't open your browser. You can get the new version at github.com/nosub-apps/kesit/releases.",
+  "sourceChip": "{name} · {count, plural, =1{1 page} other{{count} pages}}",
+  "@sourceChip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sourceInsideAll": "inside {host}",
+  "@sourceInsideAll": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceInsidePart": "{count} inside {host}",
+  "@sourceInsidePart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "stackForeign": "{count, plural, =1{1 page from another file} other{{count} pages from other files}}",
+  "@stackForeign": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -16,8 +16,6 @@ class PageTile extends StatelessWidget {
     required this.selected,
     required this.onTap,
     required this.onPreview,
-    this.onCollapse,
-    this.collapseTooltip,
   });
 
   final PdfDocument? document;
@@ -30,8 +28,6 @@ class PageTile extends StatelessWidget {
   final VoidCallback onPreview;
 
   /// Uzun bir dosyanın ilk sayfasında dosyayı tekrar katlamak için.
-  final VoidCallback? onCollapse;
-  final String? collapseTooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -79,13 +75,6 @@ class PageTile extends StatelessWidget {
                       child: Text(label, maxLines: 1, style: text.labelLarge),
                     ),
                   ),
-                  if (onCollapse != null)
-                    IconButton(
-                      icon: const Icon(Icons.unfold_less, size: 18),
-                      visualDensity: VisualDensity.compact,
-                      tooltip: collapseTooltip,
-                      onPressed: onCollapse,
-                    ),
                   IconButton(
                     icon: const Icon(Icons.zoom_in, size: 18),
                     visualDensity: VisualDensity.compact,

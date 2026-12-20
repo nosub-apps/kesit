@@ -3,34 +3,40 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../theme/app_theme.dart';
 import '../domain/page_ref.dart';
-import '../domain/page_run.dart';
 import 'page_tile.dart';
 
-/// Katlanmış uzun dosya: tek kartta ilk sayfa, dosya adı ve sayfa aralığı.
+/// Toplanmış dosya: tek kartta ilk sayfa, dosya adı ve sayfa aralığı. Tıklayınca seçilir, sürüklenince
+/// içindeki bütün sayfalar birlikte taşınır.
 class StackTile extends StatelessWidget {
   const StackTile({
     super.key,
     required this.document,
-    required this.run,
+    required this.sourceId,
     required this.firstPage,
     required this.name,
     required this.rangeLabel,
+    this.foreignLabel,
     required this.expandLabel,
     required this.selectLabel,
     required this.allSelected,
     required this.onExpand,
+    required this.onTap,
     required this.onToggleSelection,
   });
 
   final PdfDocument? document;
-  final PageRun run;
+  final int sourceId;
   final PageRef firstPage;
   final String name;
   final String rangeLabel;
+
+  /// Kartta başka dosyalardan sayfa varsa kaç tane olduğu.
+  final String? foreignLabel;
   final String expandLabel;
   final String selectLabel;
   final bool allSelected;
   final VoidCallback onExpand;
+  final VoidCallback onTap;
   final VoidCallback onToggleSelection;
 
   @override
@@ -38,13 +44,13 @@ class StackTile extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final sourceColor = Theme.of(context)
         .extension<SourceColors>()!
-        .of(run.sourceId);
+        .of(sourceId);
     final text = Theme.of(context).textTheme;
     return Semantics(
       button: true,
       label: '$name, $rangeLabel',
       child: InkWell(
-        onTap: onExpand,
+        onTap: onTap,
         borderRadius: BorderRadius.circular(8),
         child: Container(
           padding: const EdgeInsets.fromLTRB(6, 6, 6, 4),
@@ -120,6 +126,13 @@ class StackTile extends StatelessWidget {
                   ),
                 ],
               ),
+              if (foreignLabel case final foreign?)
+                Text(
+                  foreign,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodySmall,
+                ),
               Row(
                 children: [
                   Expanded(

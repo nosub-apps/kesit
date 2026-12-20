@@ -65,10 +65,10 @@ The long code it prints should match the one in the list.
 
 ## How to use it
 
-1. Click **Add PDF** and pick one or more files. Each page shows which file and page it came from. With several files open, long files fold into a single card; click it to unfold.
+1. Click **Add PDF** and pick one or more files. Each page shows which file and page it came from. The files you've added are listed by name under the hint text. Click a file's name to fold its pages into one card, and click again to spread them out. If you just want to join a few files, fold each one, drag the cards into order and save. A page from another file that you placed inside a file stays inside its card and moves with it.
 2. Click pages to select them. Shift-click selects everything in between. **Select → Select by page number** lets you type something like "1-10, 15".
 3. Drag the selected pages and drop them where you want (on a touchscreen, press and hold first). You can also **Rotate**, **Move** (to the beginning, to the end, or before a given page) or **Delete** the selected pages.
-4. Double-click or use the magnifier icon to read a page up close.
+4. Double-click or use the magnifier icon to read a page up close. On a computer, the mouse wheel zooms in where the pointer is. While zoomed, drag the page or use the arrow keys to look around; Page Up and Page Down switch pages, and a double-click fits the page back on screen.
 5. With nothing selected, **Combine all into one PDF**. With pages selected, **Save … pages as a new PDF**.
 
 Saving always creates a new file. Your original files are left untouched.

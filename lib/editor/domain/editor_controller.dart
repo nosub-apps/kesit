@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart';
 
 import 'page_range_parser.dart';
 import 'page_ref.dart';
-import 'page_run.dart';
 import 'pdf_engine.dart';
 import 'picked_file.dart';
+import 'source_layout.dart';
 
 enum EditorError {
   encrypted,
@@ -21,10 +21,16 @@ class EditorController extends ChangeNotifier {
   /// Android'de dosya bellekte bütün olarak taşındığı için üst sınır gerekiyor.
   static const maxFileBytes = 300 * 1024 * 1024;
 
+  /// Birden fazla dosya varken bundan uzun dosyalar toplanmış gelir ki diğerleri kaybolmasın.
+  static const autoCollapsePages = 40;
+
   final PdfEngine _engine;
   final List<PageRef> _pages = [];
   final Set<int> _selected = {};
   final Map<int, String> _sourceNames = {};
+  final Set<int> _collapsed = {};
+  final Set<int> _userToggled = {};
+  SourceLayout? _layout;
   int _nextSourceId = 0;
   bool _busy = false;
 
@@ -44,6 +50,7 @@ class EditorController extends ChangeNotifier {
         final error = await _addFile(file);
         if (error != null) failures[file.name] = error;
       }
+      _autoCollapse();
     } finally {
       _setBusy(false);
     }
@@ -60,7 +67,7 @@ class EditorController extends ChangeNotifier {
       _pages.addAll([
         for (var i = 0; i < count; i++) PageRef(sourceId: id, pageIndex: i),
       ]);
-      notifyListeners();
+      _changed();
       return null;
     } on PdfOpenException catch (e) {
       return e.reason == OpenFailure.encrypted
@@ -71,35 +78,46 @@ class EditorController extends ChangeNotifier {
     }
   }
 
-  /// Art arda aynı dosyadan gelen sayfa grupları.
-  List<PageRun> get runs {
-    final result = <PageRun>[];
-    var start = 0;
-    for (var i = 1; i <= _pages.length; i++) {
-      if (i == _pages.length || _pages[i].sourceId != _pages[start].sourceId) {
-        result.add(
-          PageRun(
-            sourceId: _pages[start].sourceId,
-            start: start,
-            length: i - start,
-          ),
-        );
-        start = i;
+  /// Dosyaların sırası ve toplanmış kartları; sayfalar ya da toplama değişince yeniden hesaplanır.
+  SourceLayout get layout =>
+      _layout ??= SourceLayout.compute(_pages, _collapsed);
+
+  bool isCollapsed(int sourceId) => _collapsed.contains(sourceId);
+
+  /// Dosya düğmesine basılınca: sayfaların hepsi başka bir kartın içindeyse o kart açılır ki
+  /// sayfalar görünsün; değilse dosya toplanır ya da açılır.
+  void toggleSource(int sourceId) {
+    final status = layout.status(sourceId);
+    final target = status.allInside ? status.hostSourceId! : sourceId;
+    _userToggled.add(target);
+    if (!_collapsed.remove(target)) _collapsed.add(target);
+    _changed();
+  }
+
+  void _autoCollapse() {
+    final counts = <int, int>{};
+    for (final p in _pages) {
+      counts[p.sourceId] = (counts[p.sourceId] ?? 0) + 1;
+    }
+    if (counts.length < 2) return;
+    for (final MapEntry(key: id, value: count) in counts.entries) {
+      if (count >= autoCollapsePages && !_userToggled.contains(id)) {
+        _collapsed.add(id);
       }
     }
-    return result;
+    _changed();
   }
 
   void toggleSelection(int index) {
     if (!_selected.remove(index)) _selected.add(index);
-    notifyListeners();
+    _changed();
   }
 
   void selectAll() {
     _selected
       ..clear()
       ..addAll([for (var i = 0; i < _pages.length; i++) i]);
-    notifyListeners();
+    _changed();
   }
 
   /// Sürüklemeye seçili olmayan bir sayfadan başlanınca yalnızca o sayfa taşınır.
@@ -107,25 +125,33 @@ class EditorController extends ChangeNotifier {
     _selected
       ..clear()
       ..add(index);
-    notifyListeners();
+    _changed();
   }
 
   /// Shift ile tıklama: iki sayfa arasındaki her şeyi seçime ekler.
   void selectRange(int from, int to) {
     final (a, b) = from <= to ? (from, to) : (to, from);
     _selected.addAll([for (var i = a; i <= b; i++) i]);
-    notifyListeners();
+    _changed();
   }
 
-  /// Bir dosya grubunun bütün sayfalarını seçer; hepsi zaten seçiliyse seçimden çıkarır.
-  void toggleRunSelection(PageRun run) {
-    final indices = [for (var i = run.start; i < run.end; i++) i];
+  /// Bir kartın bütün sayfalarını seçer; hepsi zaten seçiliyse seçimden çıkarır.
+  void toggleGroupSelection(PageGroup group) {
+    final indices = [for (var i = group.start; i < group.end; i++) i];
     if (indices.every(_selected.contains)) {
       _selected.removeAll(indices);
     } else {
       _selected.addAll(indices);
     }
-    notifyListeners();
+    _changed();
+  }
+
+  /// Seçili olmayan bir karttan sürükleme başlarsa yalnızca o kart taşınır.
+  void selectGroupOnly(PageGroup group) {
+    _selected
+      ..clear()
+      ..addAll([for (var i = group.start; i < group.end; i++) i]);
+    _changed();
   }
 
   /// "1-10, 15" biçimindeki sayfaları seçer. Giriş geçersizse false döner, seçim değişmez.
@@ -135,20 +161,20 @@ class EditorController extends ChangeNotifier {
     _selected
       ..clear()
       ..addAll(indices);
-    notifyListeners();
+    _changed();
     return true;
   }
 
   void clearSelection() {
     _selected.clear();
-    notifyListeners();
+    _changed();
   }
 
   void rotateSelected() {
     for (final i in _selected) {
       _pages[i] = _pages[i].rotatedClockwise();
     }
-    notifyListeners();
+    _changed();
   }
 
   void deleteSelected() {
@@ -160,7 +186,7 @@ class EditorController extends ChangeNotifier {
       ..clear()
       ..addAll(keep);
     _selected.clear();
-    notifyListeners();
+    _changed();
   }
 
   /// Seçili sayfaları birlikte bir adım öne (-1) ya da arkaya (+1) taşır.
@@ -180,7 +206,7 @@ class EditorController extends ChangeNotifier {
     _selected
       ..clear()
       ..addAll(moved);
-    notifyListeners();
+    _changed();
   }
 
   /// Seçili sayfaları sıralarını koruyarak [position] numaralı sayfanın önüne taşır.
@@ -203,7 +229,7 @@ class EditorController extends ChangeNotifier {
     _selected
       ..clear()
       ..addAll([for (var i = 0; i < moving.length; i++) insertAt + i]);
-    notifyListeners();
+    _changed();
   }
 
   /// Bütün sayfalardan (birleştirme) ya da yalnızca seçililerden (bölme) yeni PDF üretir.
@@ -230,6 +256,14 @@ class EditorController extends ChangeNotifier {
     _pages.clear();
     _selected.clear();
     _sourceNames.clear();
+    _collapsed.clear();
+    _userToggled.clear();
+    _changed();
+  }
+
+  /// Her değişiklikte kart yerleşimi yeniden hesaplanır; 1000 sayfada bile ihmal edilecek kadar ucuz.
+  void _changed() {
+    _layout = null;
     notifyListeners();
   }
 
